@@ -1,0 +1,341 @@
+import {
+  ArrowRight,
+  FilePlus2,
+  FolderOpen,
+  Pause,
+  Play,
+  RefreshCw,
+  Settings,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { type DefinitionsMeta, evaluateDefinitionFreshness } from '../definitions-logic';
+import type { CheckId, ScanPreset, ScanReport, ScanTarget } from '../types';
+
+export const CHECK_ENGINES: Array<{ id: CheckId; name: string; desc: string }> = [
+  { id: 'secrets', name: 'Secrets', desc: 'API keys, tokens, entropy & private keys' },
+  { id: 'malware', name: 'Malware', desc: 'SHA-256 hashes, YARA rules, macros & cradles' },
+  { id: 'traits', name: 'Traits', desc: 'Double extensions, bidi, headers & APK risks' },
+  { id: 'exposure', name: 'Exposure', desc: 'Key files, .env & git credentials' },
+  { id: 'dependencies', name: 'Dependencies', desc: 'SBOM, supply-chain scripts & OSV CVEs' },
+];
+
+interface ScannerPageProps {
+  darkMode: boolean;
+  targets: ScanTarget[];
+  preset: ScanPreset;
+  enabledChecks: CheckId[];
+  scanArchives: boolean;
+  firewallEnabled: boolean;
+  proMode: boolean;
+  scanning: boolean;
+  scanProgress: number;
+  statusLabel: string;
+  report: ScanReport | null;
+  defsMeta: DefinitionsMeta;
+  defsSyncing: boolean;
+  onPickFolder: () => void;
+  onPickFiles: () => void;
+  onDropFiles: (files: FileList) => void;
+  onRemoveTarget: (id: string) => void;
+  onClearTargets: () => void;
+  onRunScan: () => void;
+  onCancelScan: () => void;
+  onSyncDefinitionsOnline: () => void;
+  onPickOfflineDefinitions: () => void;
+  onSnoozeDefinitions: () => void;
+  onOpenSettings: () => void;
+  onOpenResults: () => void;
+}
+
+export function ScannerPage({
+  darkMode,
+  targets,
+  preset,
+  enabledChecks,
+  scanArchives,
+  firewallEnabled,
+  proMode,
+  scanning,
+  scanProgress,
+  statusLabel,
+  report,
+  defsMeta,
+  defsSyncing,
+  onPickFolder,
+  onPickFiles,
+  onDropFiles,
+  onRemoveTarget,
+  onClearTargets,
+  onRunScan,
+  onCancelScan,
+  onSyncDefinitionsOnline,
+  onPickOfflineDefinitions,
+  onSnoozeDefinitions,
+  onOpenSettings,
+  onOpenResults,
+}: ScannerPageProps) {
+  const [dragOver, setDragOver] = useState(false);
+  const freshness = evaluateDefinitionFreshness(defsMeta);
+
+  const panel = darkMode
+    ? 'bg-[#111827]/90 border-slate-800 text-slate-100'
+    : 'bg-white border-slate-200 text-slate-900';
+  const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
+  const divider = darkMode ? 'border-slate-800' : 'border-slate-200';
+  const secondaryBtn = darkMode
+    ? 'border-slate-700 bg-[#0B0F17] hover:bg-slate-800 text-slate-200'
+    : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800';
+
+  const presetLabel = preset.charAt(0).toUpperCase() + preset.slice(1);
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      {freshness.shouldPrompt && (
+        <section
+          aria-label="Monthly threat definition update notice"
+          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            darkMode
+              ? 'bg-amber-500/10 border-amber-500/30 text-slate-100'
+              : 'bg-amber-50 border-amber-300 text-slate-900'
+          }`}
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <RefreshCw
+              className={`w-4 h-4 text-amber-500 shrink-0 mt-0.5 ${
+                defsSyncing ? 'animate-spin' : ''
+              }`}
+            />
+            <div className="text-xs space-y-0.5 min-w-0">
+              <div className="font-semibold text-sm">
+                {defsMeta.updatedAt
+                  ? `Monthly definition check due (last updated ${freshness.daysAgo} days ago)`
+                  : 'Threat definitions have not been downloaded yet'}
+              </div>
+              <p className={subtle}>
+                Connect to the internet to update automatically from the free open threat feed, or load a downloaded{' '}
+                <code className="font-mono">.txt</code> file offline.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={defsSyncing}
+              onClick={onSyncDefinitionsOnline}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-medium whitespace-nowrap shrink-0"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${defsSyncing ? 'animate-spin' : ''}`} />
+              <span>{defsSyncing ? 'Updating...' : 'Update Online'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onPickOfflineDefinitions}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 ${secondaryBtn}`}
+            >
+              <Upload className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Load Offline (.txt)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSnoozeDefinitions}
+              className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 ${subtle} hover:underline`}
+            >
+              Remind in 7d
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Page Intro */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
+            Local Security Scanner
+          </h1>
+          <p className={`text-sm ${subtle}`}>
+            Read-only inspection for folders, files, and archives on this device. Nothing is uploaded.
+          </p>
+        </div>
+
+        {report && (
+          <button
+            type="button"
+            onClick={onOpenResults}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 ${secondaryBtn}`}
+          >
+            <span className="tabular-nums">
+              Last report: {report.findings.length} finding(s)
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-indigo-500" />
+          </button>
+        )}
+      </div>
+
+      {/* Focused Daily Workspace Card */}
+      <section className={`rounded-xl border divide-y ${panel} ${divider}`}>
+        <div className="p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold">Scan Targets</h2>
+              <p className={`text-xs mt-0.5 ${subtle}`}>
+                {proMode
+                  ? 'Choose one or more local folders, files, or .zip / .jar / .apk archives to inspect.'
+                  : 'Choose any folder, file, or installer on this device to check safely.'}
+              </p>
+            </div>
+            {targets.length > 0 && (
+              <button
+                type="button"
+                onClick={onClearTargets}
+                className="flex items-center gap-1.5 text-xs font-medium text-rose-500 hover:underline whitespace-nowrap shrink-0"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear all ({targets.length})</span>
+              </button>
+            )}
+          </div>
+
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              if (e.dataTransfer?.files?.length) {
+                onDropFiles(e.dataTransfer.files);
+              }
+            }}
+            className={`rounded-xl border border-dashed p-10 text-center transition-colors ${
+              dragOver
+                ? 'border-indigo-500 bg-indigo-500/10'
+                : darkMode
+                  ? 'border-slate-700 bg-[#0B0F17]/70'
+                  : 'border-slate-300 bg-slate-50/80'
+            }`}
+          >
+            <div className="max-w-md mx-auto space-y-4">
+              <div className="space-y-1">
+                <div className="text-sm font-medium">
+                  Drop folders or files here, or pick from your device
+                </div>
+                <p className={`text-xs ${subtle}`}>
+                  Inspects source code, credentials, executables, documents, and compressed archives locally.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={onPickFolder}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium whitespace-nowrap shrink-0"
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  <span>Add Folder</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onPickFiles}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 ${secondaryBtn}`}
+                >
+                  <FilePlus2 className="w-4 h-4 text-indigo-500" />
+                  <span>Add Files</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {targets.length > 0 && (
+            <ul className={`divide-y rounded-lg border ${divider}`} aria-label="Queued scan targets">
+              {targets.map((t) => (
+                <li
+                  key={t.id}
+                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                >
+                  <span className="font-mono truncate">{t.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveTarget(t.id)}
+                    aria-label={`Remove ${t.label}`}
+                    className={`p-1 rounded hover:text-rose-500 shrink-0 ${subtle}`}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Clean Single-Line Profile Summary + Run Action */}
+        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span className={`tabular-nums ${subtle}`}>
+              {scanning ? `Scanning file #${scanProgress}…` : statusLabel}
+            </span>
+            <span aria-hidden="true" className={subtle}>·</span>
+            {proMode ? (
+              <>
+                <span className={`tabular-nums ${subtle}`}>
+                  {presetLabel} ({enabledChecks.length} engines{scanArchives ? ', ZIP' : ''})
+                </span>
+                <span aria-hidden="true" className={subtle}>·</span>
+                <span className={firewallEnabled ? 'text-emerald-500 font-medium' : 'text-amber-500 font-medium'}>
+                  Firewall {firewallEnabled ? 'On' : 'Off'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="inline-flex items-center gap-1 text-indigo-500 hover:underline font-medium"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Configure in Settings</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <span className={firewallEnabled ? 'text-emerald-500 font-medium' : 'text-amber-500 font-medium'}>
+                  {firewallEnabled ? 'Protection Active' : 'Protection Paused'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="inline-flex items-center gap-1 text-indigo-500 hover:underline font-medium"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>Settings</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          {scanning ? (
+            <button
+              type="button"
+              onClick={onCancelScan}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              <Pause className="w-4 h-4" />
+              <span className="tabular-nums">Stop Scan ({scanProgress})</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onRunScan}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              <Play className="w-4 h-4" />
+              <span>Run Local Scan</span>
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

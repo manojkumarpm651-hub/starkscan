@@ -1,0 +1,42 @@
+{
+  "name": "starkscan",
+  "version": "1.0.0",
+  "description": "A read-only security scanner that inspects only the folders and files you name and refuses to read anything else.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "tsc --noEmit && vite build",
+    "build:exe": "npm run build && bun run scripts/build-exe.ts",
+    "build:desktop": "npm run build && bun run scripts/build-exe.ts --all",
+    "build:apk": "npm run build && bun run scripts/build-apk.ts",
+    "cap:sync": "npm run build && bun node_modules/@capacitor/cli/bin/capacitor sync android",
+    "start": "NODE_ENV=production tsx server.ts",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/adm-zip": "^0.5.8",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "adm-zip": "^0.6.1",
+    "eslint": "^10.17.0",
+    "express": "^5.3.0",
+    "fflate": "^0.8.4",
+    "firebase": "^13.5.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

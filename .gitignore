@@ -1,9 +1,12 @@
-# Build output. Everything here is reproducible from source with build.ps1,
+# Build output. Everything here is reproducible from source with build scripts,
 # and release archives do not belong in version control.
 /dist/
+/dist-desktop/
+/desktop/embedded-assets.generated.ts
+/desktop/starkscan.ico
 /share/
 
-# Local binaries produced by "go build" during development.
+# Local binaries produced during development.
 *.exe
 !packaging/**/*.exe
 

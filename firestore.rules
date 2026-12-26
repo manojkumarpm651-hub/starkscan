@@ -1,0 +1,168 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'preset', 'minSeverity', 'maxFileMB',
+          'excludePatterns', 'enabledChecks', 'firewallEnabled',
+          'scanArchives', 'entropyEnabled', 'watchlist', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'preset', 'minSeverity', 'maxFileMB',
+          'excludePatterns', 'enabledChecks', 'firewallEnabled',
+          'scanArchives', 'entropyEnabled', 'proMode', 'watchlist', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('proMode' in data) || data.proMode is bool)
+        && data.preset in ['balanced', 'developer', 'triage']
+        && data.minSeverity in ['info', 'low', 'medium', 'high', 'critical']
+        && data.maxFileMB is number
+        && data.maxFileMB >= 1
+        && data.maxFileMB <= 4096
+        && data.excludePatterns is string
+        && data.excludePatterns.size() <= 500
+        && data.enabledChecks is list
+        && data.enabledChecks.size() >= 1
+        && data.enabledChecks.size() <= 5
+        && data.enabledChecks.hasOnly(['secrets', 'malware', 'traits', 'exposure', 'dependencies'])
+        && data.firewallEnabled is bool
+        && data.scanArchives is bool
+        && data.entropyEnabled is bool
+        && data.watchlist is list
+        && data.watchlist.size() <= 50
+        && (data.watchlist.size() == 0 || (data.watchlist[0] is string && data.watchlist[0].size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIgnoreRule(data, userId) {
+      return data.keys().hasAll(['ownerId', 'ruleId', 'path', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'ruleId', 'path', 'reason', 'createdAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ruleId is string
+        && data.ruleId.size() >= 3
+        && data.ruleId.size() <= 32
+        && data.ruleId.matches('^[A-Z0-9_\\-]+$')
+        && data.path is string
+        && data.path.size() >= 1
+        && data.path.size() <= 400
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 240))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidScanHistory(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'startedAt', 'durationMs', 'filesScanned',
+          'findingsCount', 'criticalCount', 'highCount', 'mediumCount',
+          'lowCount', 'scannedRoots', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'startedAt', 'durationMs', 'filesScanned',
+          'findingsCount', 'criticalCount', 'highCount', 'mediumCount',
+          'lowCount', 'scannedRoots', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.startedAt is string
+        && data.startedAt.size() >= 10
+        && data.startedAt.size() <= 64
+        && data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 86400000
+        && data.filesScanned is number && data.filesScanned >= 0 && data.filesScanned <= 1000000
+        && data.findingsCount is number && data.findingsCount >= 0 && data.findingsCount <= 100000
+        && data.criticalCount is number && data.criticalCount >= 0 && data.criticalCount <= 100000
+        && data.highCount is number && data.highCount >= 0 && data.highCount <= 100000
+        && data.mediumCount is number && data.mediumCount >= 0 && data.mediumCount <= 100000
+        && data.lowCount is number && data.lowCount >= 0 && data.lowCount <= 100000
+        && data.scannedRoots is list
+        && data.scannedRoots.size() <= 20
+        && (data.scannedRoots.size() == 0 || (data.scannedRoots[0] is string && data.scannedRoots[0].size() <= 160))
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'preset', 'minSeverity', 'maxFileMB',
+          'excludePatterns', 'enabledChecks', 'firewallEnabled',
+          'scanArchives', 'entropyEnabled', 'proMode', 'watchlist', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+
+      match /ignores/{ignoreId} {
+        allow get: if isOwner(userId) && isValidId(ignoreId) && existing().ownerId == userId;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(ignoreId)
+          && isValidIgnoreRule(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(ignoreId)
+          && isValidIgnoreRule(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['reason', 'path', 'ruleId']);
+        allow delete: if isOwner(userId) && isValidId(ignoreId) && existing().ownerId == userId;
+      }
+
+      match /scanHistory/{scanId} {
+        allow get: if isOwner(userId) && isValidId(scanId) && existing().ownerId == userId;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(scanId)
+          && isValidScanHistory(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(scanId) && existing().ownerId == userId;
+      }
+    }
+  }
+}

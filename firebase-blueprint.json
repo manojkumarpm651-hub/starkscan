@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings, watchlist, and scan preset synced across devices when signed in with Google.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "preset": {
+          "type": "string",
+          "enum": ["balanced", "developer", "triage"],
+          "description": "Active workflow preset."
+        },
+        "minSeverity": {
+          "type": "string",
+          "enum": ["info", "low", "medium", "high", "critical"],
+          "description": "Minimum severity threshold."
+        },
+        "maxFileMB": {
+          "type": "number",
+          "description": "Maximum inspected file size in megabytes (1 to 4096)."
+        },
+        "excludePatterns": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Comma-separated path exclusion patterns."
+        },
+        "enabledChecks": {
+          "type": "array",
+          "description": "Enabled detection engines (up to 5 items including dependencies)."
+        },
+        "firewallEnabled": {
+          "type": "boolean",
+          "description": "Whether the built-in application firewall is enabled."
+        },
+        "scanArchives": {
+          "type": "boolean",
+          "description": "Whether to inspect files inside ZIP/JAR archives."
+        },
+        "entropyEnabled": {
+          "type": "boolean",
+          "description": "Whether to run Shannon entropy secret scoring."
+        },
+        "proMode": {
+          "type": "boolean",
+          "description": "Whether Security Pro developer mode UI features are enabled."
+        },
+        "watchlist": {
+          "type": "array",
+          "description": "Pseudonymized SHA-256 watchlist path tokens (up to 50 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "preset",
+        "minSeverity",
+        "maxFileMB",
+        "excludePatterns",
+        "enabledChecks",
+        "firewallEnabled",
+        "scanArchives",
+        "entropyEnabled",
+        "watchlist",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IgnoreRule": {
+      "title": "IgnoreRule",
+      "description": "User false-positive allowlist rule suppressing future alerts for a specific rule and file path.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this ignore rule."
+        },
+        "ruleId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Rule identifier such as SEC001 or MAL007."
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Target file path to suppress."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional user note explaining why this finding is ignored."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        }
+      },
+      "required": ["ownerId", "ruleId", "path", "createdAt"]
+    },
+    "ScanHistoryEntry": {
+      "title": "ScanHistoryEntry",
+      "description": "Redacted scan run summary stored per user without raw files or raw secrets.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the scan owner."
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO-8601 scan start timestamp."
+        },
+        "durationMs": {
+          "type": "number",
+          "description": "Scan duration in milliseconds."
+        },
+        "filesScanned": {
+          "type": "number",
+          "description": "Count of inspected files."
+        },
+        "findingsCount": {
+          "type": "number",
+          "description": "Total findings count."
+        },
+        "criticalCount": {
+          "type": "number",
+          "description": "Critical severity findings count."
+        },
+        "highCount": {
+          "type": "number",
+          "description": "High severity findings count."
+        },
+        "mediumCount": {
+          "type": "number",
+          "description": "Medium severity findings count."
+        },
+        "lowCount": {
+          "type": "number",
+          "description": "Low severity findings count."
+        },
+        "scannedRoots": {
+          "type": "array",
+          "description": "Short target root labels (up to 20 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "startedAt",
+        "durationMs",
+        "filesScanned",
+        "findingsCount",
+        "criticalCount",
+        "highCount",
+        "mediumCount",
+        "lowCount",
+        "scannedRoots",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only profile containing scanner preferences, firewall state, and watchlist."
+    },
+    "/users/{userId}/ignores/{ignoreId}": {
+      "schema": { "$ref": "#/entities/IgnoreRule" },
+      "description": "Owner-only false-positive suppression rules."
+    },
+    "/users/{userId}/scanHistory/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanHistoryEntry" },
+      "description": "Owner-only redacted scan summary timeline."
+    }
+  }
+}

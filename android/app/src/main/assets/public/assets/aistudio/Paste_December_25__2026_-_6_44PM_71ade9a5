@@ -1,0 +1,1108 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search,
+  Copy,
+  Check,
+  Sun,
+  Moon,
+  Play,
+  Pause,
+  ArrowRight,
+  ArrowLeft,
+  Terminal,
+  Star,
+  Wrench,
+  X,
+  Box,
+  Activity,
+  Shield,
+  Wallet,
+  FileJson,
+  Zap,
+  Code2,
+} from 'lucide-react';
+
+// --- Types ---
+type Network = 'Mainnet' | 'Sepolia';
+type ViewMode = 'human' | 'json';
+type RpcTab = 'url' | 'starknetjs' | 'curl' | 'cli';
+
+interface BalanceChange {
+  address: string;
+  label?: string;
+  token: string;
+  delta: string;
+  positive: boolean;
+}
+
+interface CalldataMapping {
+  felt: string;
+  name: string;
+  type: string;
+  decoded: string;
+}
+
+interface Transaction {
+  hash: string;
+  type: 'INVOKE' | 'DECLARE' | 'DEPLOY_ACCOUNT';
+  status: 'ACCEPTED_ON_L2' | 'ACCEPTED_ON_L1' | 'PENDING';
+  blockNumber: number;
+  timestamp: string;
+  sender: string;
+  senderLabel?: string;
+  actionTag: 'Swap' | 'Transfer' | 'Privacy Pool' | 'Stake' | 'Mint';
+  summary: string;
+  feeStrk: string;
+  l1DataGas: string;
+  l2ExecGas: string;
+  paymasterSponsored: boolean;
+  contract: string;
+  selector: string;
+  selectorName: string;
+  balanceChanges: BalanceChange[];
+  calldata: CalldataMapping[];
+}
+
+interface BlockItem {
+  number: number;
+  hash: string;
+  txCount: number;
+  eventsCount: number;
+  timestamp: string;
+  status: 'ACCEPTED_ON_L2' | 'ACCEPTED_ON_L1';
+  gasPriceGwei: string;
+}
+
+type ActiveRoute =
+  | { page: 'home' }
+  | { page: 'tx'; hash: string }
+  | { page: 'block'; number: number }
+  | { page: 'address'; address: string };
+
+// --- Initial Seed Data ---
+const INITIAL_BLOCKS: BlockItem[] = [
+  {
+    number: 20045587,
+    hash: '0x04f8a92c71e30b4d12a9881c3e7f902a1d44b89c112e',
+    txCount: 142,
+    eventsCount: 486,
+    timestamp: '2s ago',
+    status: 'ACCEPTED_ON_L2',
+    gasPriceGwei: '11.4',
+  },
+  {
+    number: 20045586,
+    hash: '0x06c1b44e92a11f7b809d2c4e66a0192f7b3e881a904d',
+    txCount: 118,
+    eventsCount: 392,
+    timestamp: '4s ago',
+    status: 'ACCEPTED_ON_L2',
+    gasPriceGwei: '11.2',
+  },
+  {
+    number: 20045585,
+    hash: '0x02a9d771c4f02e88b19c4d7a55e1209c3b8f71a20e66',
+    txCount: 164,
+    eventsCount: 540,
+    timestamp: '6s ago',
+    status: 'ACCEPTED_ON_L1',
+    gasPriceGwei: '11.6',
+  },
+  {
+    number: 20045584,
+    hash: '0x07e3c55a81b94d22f0a17c9b33e8410d6a2f994b771c',
+    txCount: 95,
+    eventsCount: 310,
+    timestamp: '8s ago',
+    status: 'ACCEPTED_ON_L1',
+    gasPriceGwei: '11.1',
+  },
+];
+
+const INITIAL_TXS: Transaction[] = [
+  {
+    hash: '0x0a91f3c284e19b77a4d20f6c18e3b92a7f4c1108e29d',
+    type: 'INVOKE',
+    status: 'ACCEPTED_ON_L2',
+    blockNumber: 20045587,
+    timestamp: '2s ago',
+    sender: '0x0719c3884a2b910e5f7c2d11a84b3c6f',
+    senderLabel: 'vitalik.stark',
+    actionTag: 'Swap',
+    summary: 'Swap 125.0 STRK → 0.0413 ETH via AVNU Router',
+    feeStrk: '0.0042 STRK',
+    l1DataGas: '14,200',
+    l2ExecGas: '89,450',
+    paymasterSponsored: true,
+    contract: '0x04270219d365d6b017231b52e92b3fb5d7c8378b05e9abc97724537a80e93b0f',
+    selector: '0x01171593aa5bdadda4d6b0efde6cc94ee7649c3163d5efeb19da6c16d63a2a63',
+    selectorName: 'multi_route_swap',
+    balanceChanges: [
+      { address: '0x0719...3c6f', label: 'vitalik.stark', token: 'STRK', delta: '-125.00', positive: false },
+      { address: '0x0719...3c6f', label: 'vitalik.stark', token: 'ETH', delta: '+0.0413', positive: true },
+      { address: '0x0427...3b0f', label: 'AVNU Router', token: 'STRK', delta: '+125.00', positive: true },
+    ],
+    calldata: [
+      { felt: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d', name: 'sell_token_address', type: 'ContractAddress', decoded: 'STRK Token' },
+      { felt: '0x000000000000000000000000000000000000000000000006c6b935b8bbd40000', name: 'sell_amount (u256.low)', type: 'u256', decoded: '125.0 STRK' },
+      { felt: '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7', name: 'buy_token_address', type: 'ContractAddress', decoded: 'ETH Token' },
+      { felt: '0x0000000000000000000000000000000000000000000000000092b4c2d10a0000', name: 'min_buy_amount', type: 'u256', decoded: '0.0413 ETH' },
+    ],
+  },
+  {
+    hash: '0x05b2e819f4c30d11a7e829b6c41d0f9a2e7b551c830a',
+    type: 'INVOKE',
+    status: 'ACCEPTED_ON_L2',
+    blockNumber: 20045587,
+    timestamp: '3s ago',
+    sender: '0x0391a84f22c7b10d9e4a66c1f82b9ab1',
+    senderLabel: 'ekubo.stark',
+    actionTag: 'Privacy Pool',
+    summary: 'Shield 0.15 strkBTC into Starknet Privacy Pool',
+    feeStrk: '0.0068 STRK',
+    l1DataGas: '18,900',
+    l2ExecGas: '142,100',
+    paymasterSponsored: false,
+    contract: '0x07c49a2b81f0e3d6c5a912b4f7e8a10c3d9b6f2e1a4c8d7f9e2b1a0c5d8f4e21',
+    selector: '0x0083afd3f4caedc6eebf44246fe54e38c95e3179a5ec9ea81740eca5b482d12e',
+    selectorName: 'deposit_shielded',
+    balanceChanges: [
+      { address: '0x0391...9ab1', label: 'ekubo.stark', token: 'strkBTC', delta: '-0.1500', positive: false },
+      { address: '0x07c4...4e21', label: 'Privacy Pool', token: 'strkBTC', delta: '+0.1500', positive: true },
+    ],
+    calldata: [
+      { felt: '0x0000000000000000000000000000000000000000000000000000000000e4e1c0', name: 'amount_sats', type: 'u256', decoded: '0.15 strkBTC' },
+      { felt: '0x02f9a81b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f', name: 'commitment_hash', type: 'felt252', decoded: 'zk-Note Commitment' },
+    ],
+  },
+  {
+    hash: '0x08d4c11a7e2f903b5c6d1a8e4f7b2c9d0a1e3f5b6c7d',
+    type: 'INVOKE',
+    status: 'ACCEPTED_ON_L1',
+    blockNumber: 20045585,
+    timestamp: '6s ago',
+    sender: '0x0194f72c8a3b5d6e1f2a9c4b7d8e0f1a',
+    senderLabel: 'braavos_vault.stark',
+    actionTag: 'Transfer',
+    summary: 'Transfer 1,450.00 USDC → 0x0719...3c6f',
+    feeStrk: '0.0019 STRK',
+    l1DataGas: '9,120',
+    l2ExecGas: '41,200',
+    paymasterSponsored: true,
+    contract: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8',
+    selector: '0x0083afd3f4caedc6eebf44246fe54e38c95e3179a5ec9ea81740eca5b482d12e',
+    selectorName: 'transfer',
+    balanceChanges: [
+      { address: '0x0194...0f1a', label: 'braavos_vault.stark', token: 'USDC', delta: '-1,450.00', positive: false },
+      { address: '0x0719...3c6f', label: 'vitalik.stark', token: 'USDC', delta: '+1,450.00', positive: true },
+    ],
+    calldata: [
+      { felt: '0x0719c3884a2b910e5f7c2d11a84b3c6f', name: 'recipient', type: 'ContractAddress', decoded: 'vitalik.stark' },
+      { felt: '0x00000000000000000000000000000000000000000000000000000000566c8e40', name: 'amount (u256.low)', type: 'u256', decoded: '1,450.00 USDC' },
+    ],
+  },
+];
+
+// --- Utility: Short String <-> Felt252 Converter ---
+function stringToFeltHex(str: string): string {
+  if (!str) return '0x0';
+  const trimmed = str.slice(0, 31);
+  let hex = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    hex += trimmed.charCodeAt(i).toString(16).padStart(2, '0');
+  }
+  return '0x' + (hex || '0');
+}
+
+function feltHexToString(hexStr: string): string {
+  try {
+    const clean = hexStr.replace(/^0x/i, '');
+    if (!clean || clean.length % 2 !== 0) return '(non-ASCII or odd hex)';
+    let out = '';
+    for (let i = 0; i < clean.length; i += 2) {
+      const code = parseInt(clean.slice(i, i + 2), 16);
+      if (code < 32 || code > 126) return '(non-printable felt)';
+      out += String.fromCharCode(code);
+    }
+    return out;
+  } catch {
+    return '(invalid hex)';
+  }
+}
+
+function shorten(str: string, start = 8, end = 5): string {
+  if (!str || str.length <= start + end) return str;
+  return `${str.slice(0, start)}…${str.slice(-end)}`;
+}
+
+// --- Main Application ---
+export default function App() {
+  const [darkMode, setDarkMode] = useState(true);
+  const [network, setNetwork] = useState<Network>('Mainnet');
+  const [route, setRoute] = useState<ActiveRoute>({ page: 'home' });
+  const [viewMode, setViewMode] = useState<ViewMode>('human');
+
+  // Live Feeds State
+  const [blocks, setBlocks] = useState<BlockItem[]>(INITIAL_BLOCKS);
+  const [txs, setTxs] = useState<Transaction[]>(INITIAL_TXS);
+  const [isLive, setIsLive] = useState(true);
+  const [eventsPerSec, setEventsPerSec] = useState(268);
+
+  // Overlays & Drawers
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+  const [feltDrawerOpen, setFeltDrawerOpen] = useState(false);
+  const [rpcTab, setRpcTab] = useState<RpcTab>('url');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [walletConnected, setWalletConnected] = useState(false);
+
+  // Watchlist (persisted in localStorage)
+  const [watchlist, setWatchlist] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('starkscan_watchlist');
+      return saved ? JSON.parse(saved) : ['0x0719c3884a2b910e5f7c2d11a84b3c6f'];
+    } catch {
+      return ['0x0719c3884a2b910e5f7c2d11a84b3c6f'];
+    }
+  });
+
+  // Felt Converter State
+  const [feltInput, setFeltInput] = useState('STARKNET');
+
+  // Keyboard shortcut: Cmd/Ctrl + K and Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setFeltDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Persist Watchlist
+  useEffect(() => {
+    try {
+      localStorage.setItem('starkscan_watchlist', JSON.stringify(watchlist));
+    } catch {
+      // Ignore storage errors in sandboxed iframes
+    }
+  }, [watchlist]);
+
+  // Simulated ~2.2s Starknet Block Cadence
+  useEffect(() => {
+    if (!isLive) return;
+    const interval = setInterval(() => {
+      setBlocks((prev) => {
+        const nextNum = prev[0].number + 1;
+        const randHex = Math.floor(Math.random() * 1e15).toString(16).padStart(12, '0');
+        const newBlock: BlockItem = {
+          number: nextNum,
+          hash: `0x0${randHex}a84f92c11e3b7d`,
+          txCount: Math.floor(85 + Math.random() * 90),
+          eventsCount: Math.floor(280 + Math.random() * 310),
+          timestamp: 'just now',
+          status: 'ACCEPTED_ON_L2',
+          gasPriceGwei: (10.8 + Math.random() * 1.4).toFixed(1),
+        };
+        return [newBlock, ...prev.slice(0, 7)];
+      });
+      setEventsPerSec(Math.floor(210 + Math.random() * 120));
+    }, 3200);
+    return () => clearInterval(interval);
+  }, [isLive]);
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1600);
+  };
+
+  const toggleWatchlist = (addr: string) => {
+    setWatchlist((prev) =>
+      prev.includes(addr) ? prev.filter((item) => item !== addr) : [...prev, addr]
+    );
+  };
+
+  // Felt Converter Calculations
+  const feltResults = useMemo(() => {
+    const raw = feltInput.trim();
+    if (!raw) return { shortStr: '', hex: '0x0', dec: '0' };
+    if (raw.startsWith('0x') || raw.startsWith('0X')) {
+      try {
+        const big = BigInt(raw);
+        return {
+          shortStr: feltHexToString(raw),
+          hex: '0x' + big.toString(16),
+          dec: big.toString(10),
+        };
+      } catch {
+        return { shortStr: 'Invalid hex', hex: raw, dec: 'Invalid' };
+      }
+    }
+    if (/^\d+$/.test(raw)) {
+      try {
+        const big = BigInt(raw);
+        const hex = '0x' + big.toString(16);
+        return { shortStr: feltHexToString(hex), hex, dec: big.toString(10) };
+      } catch {
+        return { shortStr: 'Invalid', hex: 'Invalid', dec: raw };
+      }
+    }
+    const hex = stringToFeltHex(raw);
+    let dec = '0';
+    try {
+      dec = BigInt(hex).toString(10);
+    } catch {
+      dec = 'Invalid';
+    }
+    return { shortStr: raw.slice(0, 31), hex, dec };
+  }, [feltInput]);
+
+  // RPC Snippets
+  const rpcBase =
+    network === 'Mainnet'
+      ? 'https://starkscan.co/rpc/v0_10/SN_MAIN'
+      : 'https://starkscan.co/rpc/v0_10/SN_SEPOLIA';
+
+  const rpcSnippets: Record<RpcTab, string> = {
+    url: rpcBase,
+    starknetjs: `import { RpcProvider } from 'starknet';\nconst provider = new RpcProvider({ nodeUrl: '${rpcBase}' });\nconst block = await provider.getBlockLatestAccepted();`,
+    curl: `curl -X POST ${rpcBase} \\\n  -H "Content-Type: application/json" \\\n  -d '{"jsonrpc":"2.0","method":"starknet_blockNumber","params":[],"id":1}'`,
+    cli: `npx -y @starkscan/cli init\n# Commands: status · search · tx · block · address · token`,
+  };
+
+  // Command Palette Filtered Results
+  const filteredCmdTxs = useMemo(() => {
+    const q = cmdQuery.toLowerCase().trim();
+    if (!q) return txs;
+    return txs.filter(
+      (t) =>
+        t.hash.toLowerCase().includes(q) ||
+        t.summary.toLowerCase().includes(q) ||
+        t.actionTag.toLowerCase().includes(q) ||
+        (t.senderLabel && t.senderLabel.toLowerCase().includes(q))
+    );
+  }, [cmdQuery, txs]);
+
+  const filteredCmdBlocks = useMemo(() => {
+    const q = cmdQuery.toLowerCase().trim();
+    if (!q) return blocks.slice(0, 3);
+    return blocks.filter(
+      (b) => b.number.toString().includes(q) || b.hash.toLowerCase().includes(q)
+    );
+  }, [cmdQuery, blocks]);
+
+  // Active Detail Records
+  const activeTx = route.page === 'tx' ? txs.find((t) => t.hash === route.hash) || txs[0] : null;
+  const activeBlock =
+    route.page === 'block' ? blocks.find((b) => b.number === route.number) || blocks[0] : null;
+
+  // Theme Classes
+  const bg = darkMode ? 'bg-[#090C12] text-slate-100' : 'bg-slate-50 text-slate-900';
+  const card = darkMode
+    ? 'bg-[#101520] border-slate-800/80'
+    : 'bg-white border-slate-200 shadow-sm';
+  const subtle = darkMode ? 'text-slate-400' : 'text-slate-500';
+  const hoverRow = darkMode ? 'hover:bg-slate-800/50' : 'hover:bg-slate-100/80';
+
+  return (
+    <div className={`min-h-screen font-sans transition-colors duration-200 ${bg}`}>
+      {/* Top Navbar */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+          darkMode ? 'bg-[#090C12]/85 border-slate-800/80' : 'bg-white/85 border-slate-200'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          {/* Left: Brand + Network */}
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setRoute({ page: 'home' })}
+              className="flex items-center gap-2.5 font-semibold tracking-tight text-base"
+            >
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                <Zap className="w-4 h-4" />
+              </div>
+              <span>Starkscan</span>
+              <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">
+                Agents &amp; Humans
+              </span>
+            </button>
+
+            <select
+              value={network}
+              onChange={(e) => setNetwork(e.target.value as Network)}
+              className={`text-xs font-medium px-2.5 py-1.5 rounded-lg border outline-none cursor-pointer ${
+                darkMode
+                  ? 'bg-[#101520] border-slate-700 text-slate-200'
+                  : 'bg-slate-100 border-slate-300 text-slate-800'
+              }`}
+            >
+              <option value="Mainnet">Mainnet</option>
+              <option value="Sepolia">Sepolia</option>
+            </select>
+          </div>
+
+          {/* Center: Cmd+K Search Trigger */}
+          <button
+            onClick={() => setCmdOpen(true)}
+            className={`hidden md:flex items-center justify-between w-80 lg:w-96 px-3.5 py-2 rounded-xl border text-sm transition-colors ${
+              darkMode
+                ? 'bg-[#101520] border-slate-800 text-slate-400 hover:border-indigo-500/50'
+                : 'bg-slate-100 border-slate-200 text-slate-500 hover:border-indigo-400'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Search className="w-4 h-4" />
+              Search hash, block, .stark, or action…
+            </span>
+            <kbd
+              className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+                darkMode ? 'bg-slate-900 border-slate-700 text-slate-300' : 'bg-white border-slate-300'
+              }`}
+            >
+              ⌘K
+            </kbd>
+          </button>
+
+          {/* Right: Utilities */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCmdOpen(true)}
+              className={`md:hidden p-2 rounded-lg border ${card}`}
+              aria-label="Search"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() => setFeltDrawerOpen(true)}
+              className={`flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border transition-colors ${card} ${hoverRow}`}
+              title="Open Felt252 Converter"
+            >
+              <Wrench className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="hidden sm:inline">Felt Tool</span>
+            </button>
+
+            <button
+              onClick={() => setDarkMode((d) => !d)}
+              className={`p-2 rounded-lg border transition-colors ${card} ${hoverRow}`}
+              aria-label="Toggle Theme"
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+            </button>
+
+            <button
+              onClick={() => setWalletConnected((w) => !w)}
+              className={`flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg transition-colors ${
+                walletConnected
+                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+              }`}
+            >
+              <Wallet className="w-3.5 h-3.5" />
+              <span>{walletConnected ? '0x0719…3c6f' : 'Connect'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        {/* HOME VIEW */}
+        {route.page === 'home' && (
+          <>
+            {/* Live Telemetry Strip */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className={`p-4 rounded-xl border ${card}`}>
+                <div className={`text-xs flex items-center justify-between ${subtle}`}>
+                  <span>Latest Block</span>
+                  <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    1.8s
+                  </span>
+                </div>
+                <div className="text-2xl font-mono font-semibold mt-1">
+                  #{blocks[0].number.toLocaleString()}
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${card}`}>
+                <div className={`text-xs flex items-center justify-between ${subtle}`}>
+                  <span>Events / sec</span>
+                  <Activity className="w-3.5 h-3.5 text-indigo-400" />
+                </div>
+                <div className="text-2xl font-mono font-semibold mt-1">{eventsPerSec}</div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${card}`}>
+                <div className={`text-xs flex items-center justify-between ${subtle}`}>
+                  <span>L1 Data / L2 Gas</span>
+                  <Shield className="w-3.5 h-3.5 text-violet-400" />
+                </div>
+                <div className="text-2xl font-mono font-semibold mt-1">
+                  {blocks[0].gasPriceGwei} <span className={`text-xs font-normal ${subtle}`}>gwei</span>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${card}`}>
+                <div className={`text-xs flex items-center justify-between ${subtle}`}>
+                  <span>Watchlist</span>
+                  <Star className="w-3.5 h-3.5 text-amber-400" />
+                </div>
+                <div className="mt-1.5 flex items-center gap-2 overflow-hidden">
+                  {watchlist.length > 0 ? (
+                    <button
+                      onClick={() => setRoute({ page: 'address', address: watchlist[0] })}
+                      className="text-sm font-mono text-indigo-400 hover:underline truncate"
+                    >
+                      {shorten(watchlist[0])} ({watchlist.length})
+                    </button>
+                  ) : (
+                    <span className={`text-sm ${subtle}`}>No starred addresses</span>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Free RPC & Agent CLI Card */}
+            <section className={`p-4 sm:p-5 rounded-xl border ${card}`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-indigo-400" />
+                    <h2 className="text-sm font-semibold">Free Starknet RPC &amp; Agent CLI</h2>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">
+                      JSON-RPC v0.10 · No key needed
+                    </span>
+                  </div>
+                  <p className={`text-xs mt-0.5 ${subtle}`}>
+                    One decoded index for humans, scripts, and AI agents.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/50 border border-slate-800/80 self-start">
+                  {(['url', 'starknetjs', 'curl', 'cli'] as RpcTab[]).map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setRpcTab(tab)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                        rpcTab === tab
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {tab === 'url'
+                        ? 'URL'
+                        : tab === 'starknetjs'
+                        ? 'starknet.js'
+                        : tab === 'curl'
+                        ? 'cURL'
+                        : 'CLI'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative rounded-lg bg-[#070A0F] border border-slate-800 p-3 font-mono text-xs text-slate-200 overflow-x-auto">
+                <pre className="pr-16 whitespace-pre-wrap break-all">{rpcSnippets[rpcTab]}</pre>
+                <button
+                  onClick={() => handleCopy(rpcSnippets[rpcTab], 'rpc')}
+                  className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]"
+                >
+                  {copiedId === 'rpc' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copiedId === 'rpc' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            </section>
+
+            {/* Dual Live Feeds: Latest Transactions (Human-Decoded) & Latest Blocks */}
+            <section className="grid lg:grid-cols-12 gap-5">
+              {/* Decoded Transactions (7 cols) */}
+              <div className={`lg:col-span-7 rounded-xl border overflow-hidden ${card}`}>
+                <div className="px-4 py-3.5 border-b border-slate-800/60 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Code2 className="w-4 h-4 text-indigo-400" />
+                    <h2 className="text-sm font-semibold">Latest Decoded Transactions</h2>
+                  </div>
+                  <span className={`text-xs ${subtle}`}>Click any tx to inspect felts &amp; JSON</span>
+                </div>
+                <div className="divide-y divide-slate-800/50">
+                  {txs.map((tx) => (
+                    <button
+                      key={tx.hash}
+                      onClick={() => {
+                        setViewMode('human');
+                        setRoute({ page: 'tx', hash: tx.hash });
+                      }}
+                      className={`w-full text-left px-4 py-3.5 transition-colors flex flex-col gap-1.5 ${hoverRow}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 border border-indigo-500/20">
+                            {tx.actionTag}
+                          </span>
+                          <span className="text-sm font-medium truncate">{tx.summary}</span>
+                        </div>
+                        <span className={`text-xs shrink-0 ${subtle}`}>{tx.timestamp}</span>
+                      </div>
+                      <div className={`flex items-center justify-between text-xs font-mono ${subtle}`}>
+                        <span>{shorten(tx.hash, 10, 6)}</span>
+                        <span className="flex items-center gap-2">
+                          <span>{tx.senderLabel || shorten(tx.sender)}</span>
+                          {tx.paymasterSponsored && (
+                            <span className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                              Gasless
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Latest Blocks (5 cols) */}
+              <div className={`lg:col-span-5 rounded-xl border overflow-hidden ${card}`}>
+                <div className="px-4 py-3.5 border-b border-slate-800/60 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Box className="w-4 h-4 text-violet-400" />
+                    <h2 className="text-sm font-semibold">Latest Blocks</h2>
+                  </div>
+                  <button
+                    onClick={() => setIsLive((l) => !l)}
+                    className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-md border ${
+                      darkMode ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {isLive ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                    {isLive ? 'Pause' : 'Resume'}
+                  </button>
+                </div>
+                <div className="divide-y divide-slate-800/50">
+                  {blocks.slice(0, 6).map((b) => (
+                    <button
+                      key={b.number}
+                      onClick={() => {
+                        setViewMode('human');
+                        setRoute({ page: 'block', number: b.number });
+                      }}
+                      className={`w-full text-left px-4 py-3 transition-colors flex items-center justify-between ${hoverRow}`}
+                    >
+                      <div>
+                        <div className="font-mono text-sm font-semibold text-indigo-400">
+                          #{b.number.toLocaleString()}
+                        </div>
+                        <div className={`text-xs ${subtle}`}>
+                          {b.txCount} txs · {b.eventsCount} events
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span
+                          className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                            b.status === 'ACCEPTED_ON_L1'
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-sky-500/15 text-sky-400'
+                          }`}
+                        >
+                          {b.status === 'ACCEPTED_ON_L1' ? 'L1 Finalized' : 'Accepted L2'}
+                        </span>
+                        <div className={`text-xs mt-0.5 ${subtle}`}>{b.timestamp}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* TRANSACTION DETAIL VIEW ("From felts to meaning") */}
+        {route.page === 'tx' && activeTx && (
+          <section className="space-y-5">
+            {/* Top Bar + Human/Agent JSON Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                onClick={() => setRoute({ page: 'home' })}
+                className={`flex items-center gap-1.5 text-sm hover:text-indigo-400 transition-colors ${subtle}`}
+              >
+                <ArrowLeft className="w-4 h-4" /> Back to Explorer
+              </button>
+
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-900/60 border border-slate-800">
+                <button
+                  onClick={() => setViewMode('human')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium ${
+                    viewMode === 'human' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  Human UI
+                </button>
+                <button
+                  onClick={() => setViewMode('json')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium ${
+                    viewMode === 'json' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <FileJson className="w-3.5 h-3.5" /> Agent JSON
+                </button>
+              </div>
+            </div>
+
+            {viewMode === 'json' ? (
+              <div className={`rounded-xl border p-4 ${card}`}>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-mono text-indigo-400">
+                    GET /v1/transactions/{shorten(activeTx.hash)}
+                  </span>
+                  <button
+                    onClick={() => handleCopy(JSON.stringify(activeTx, null, 2), 'tx-json')}
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-indigo-600 text-white"
+                  >
+                    {copiedId === 'tx-json' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId === 'tx-json' ? 'Copied JSON' : 'Copy JSON'}
+                  </button>
+                </div>
+                <pre className="p-4 rounded-lg bg-[#070A0F] border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto">
+                  {JSON.stringify(activeTx, null, 2)}
+                </pre>
+              </div>
+            ) : (
+              <>
+                {/* Plain-English Action Summary Banner */}
+                <div className="p-5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-600 text-white">
+                        {activeTx.actionTag}
+                      </span>
+                      <span className="text-xs font-mono text-emerald-400">{activeTx.status}</span>
+                      {activeTx.paymasterSponsored && (
+                        <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                          Paymaster Sponsored (AA)
+                        </span>
+                      )}
+                    </div>
+                    <h1 className="text-lg sm:text-xl font-semibold">{activeTx.summary}</h1>
+                    <div className={`text-xs font-mono mt-1 flex items-center gap-2 ${subtle}`}>
+                      <span>Tx: {activeTx.hash}</span>
+                      <button onClick={() => handleCopy(activeTx.hash, 'tx-hash')}>
+                        {copiedId === 'tx-hash' ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 hover:text-indigo-400" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-xs space-y-1 sm:text-right font-mono">
+                    <div>
+                      <span className={subtle}>AA Flow: </span>
+                      <span className="text-indigo-300">VALIDATE → EXECUTE</span>
+                    </div>
+                    <div>
+                      <span className={subtle}>Fee: </span>
+                      <span>{activeTx.feeStrk}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Net Balance Changes */}
+                <div className={`rounded-xl border overflow-hidden ${card}`}>
+                  <div className="px-4 py-3 border-b border-slate-800/60 text-sm font-semibold">
+                    Net Balance Changes
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                      <thead className={`text-xs border-b border-slate-800/60 ${subtle}`}>
+                        <tr>
+                          <th className="px-4 py-2.5">Account</th>
+                          <th className="px-4 py-2.5">Token</th>
+                          <th className="px-4 py-2.5 text-right">Net Change</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/40">
+                        {activeTx.balanceChanges.map((bc, idx) => (
+                          <tr key={idx}>
+                            <td className="px-4 py-3 font-mono text-xs">
+                              <button
+                                onClick={() => setRoute({ page: 'address', address: activeTx.sender })}
+                                className="text-indigo-400 hover:underline"
+                              >
+                                {bc.label ? `${bc.label} (${bc.address})` : bc.address}
+                              </button>
+                            </td>
+                            <td className="px-4 py-3 font-medium">{bc.token}</td>
+                            <td
+                              className={`px-4 py-3 font-mono text-right font-semibold ${
+                                bc.positive ? 'text-emerald-400' : 'text-rose-400'
+                              }`}
+                            >
+                              {bc.delta} {bc.token}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Side-by-Side Raw Felts -> Decoded Calldata */}
+                <div className={`rounded-xl border overflow-hidden ${card}`}>
+                  <div className="px-4 py-3 border-b border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-semibold">From Felts to Meaning (Calldata)</div>
+                    <div className="text-xs font-mono text-indigo-400">
+                      {activeTx.selectorName}()
+                    </div>
+                  </div>
+                  <div className="divide-y divide-slate-800/50">
+                    {activeTx.calldata.map((row, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 grid md:grid-cols-12 gap-3 items-center text-xs"
+                      >
+                        <div className="md:col-span-5 font-mono break-all p-2.5 rounded-lg bg-[#070A0F] border border-slate-800 text-slate-300">
+                          {row.felt}
+                        </div>
+                        <div className="hidden md:flex md:col-span-1 justify-center text-indigo-400">
+                          <ArrowRight className="w-4 h-4" />
+                        </div>
+                        <div className="md:col-span-6 flex items-center justify-between gap-2 p-2.5 rounded-lg bg-indigo-500/5 border border-indigo-500/20">
+                          <div>
+                            <span className="font-mono text-indigo-400">{row.name}</span>
+                            <span className={`ml-2 ${subtle}`}>({row.type})</span>
+                          </div>
+                          <span className="font-semibold text-sm">{row.decoded}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+
+        {/* BLOCK DETAIL VIEW */}
+        {route.page === 'block' && activeBlock && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setRoute({ page: 'home' })}
+                className={`flex items-center gap-1.5 text-sm hover:text-indigo-400 ${subtle}`}
+              >
+                <ArrowLeft className="w-4 h-4" /> Back to Explorer
+              </button>
+              <button
+                onClick={() => setViewMode((m) => (m === 'human' ? 'json' : 'human'))}
+                className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border ${card}`}
+              >
+                <FileJson className="w-3.5 h-3.5 text-indigo-400" />
+                {viewMode === 'human' ? 'View as JSON' : 'View as Human UI'}
+              </button>
+            </div>
+
+            {viewMode === 'json' ? (
+              <pre className="p-4 rounded-xl bg-[#070A0F] border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto">
+                {JSON.stringify(activeBlock, null, 2)}
+              </pre>
+            ) : (
+              <div className={`p-5 rounded-xl border space-y-4 ${card}`}>
+                <div className="flex items-center justify-between">
+                  <h1 className="text-xl font-mono font-semibold">
+                    Block #{activeBlock.number.toLocaleString()}
+                  </h1>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">
+                    {activeBlock.status}
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <div className={`text-xs ${subtle}`}>Block Hash</div>
+                    <div className="font-mono text-xs mt-1 break-all">{activeBlock.hash}</div>
+                  </div>
+                  <div>
+                    <div className={`text-xs ${subtle}`}>Activity</div>
+                    <div className="mt-1 font-medium">
+                      {activeBlock.txCount} Transactions · {activeBlock.eventsCount} Emitted Events
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ADDRESS DETAIL VIEW (with Watchlist Toggle) */}
+        {route.page === 'address' && (
+          <section className="space-y-4">
+            <button
+              onClick={() => setRoute({ page: 'home' })}
+              className={`flex items-center gap-1.5 text-sm hover:text-indigo-400 ${subtle}`}
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to Explorer
+            </button>
+
+            <div className={`p-5 rounded-xl border flex flex-wrap items-center justify-between gap-4 ${card}`}>
+              <div>
+                <div className={`text-xs ${subtle}`}>Starknet Account Contract</div>
+                <h1 className="text-base sm:text-lg font-mono font-semibold mt-1 break-all">
+                  {route.address}
+                </h1>
+              </div>
+              <button
+                onClick={() => toggleWatchlist(route.address)}
+                className={`flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-colors ${
+                  watchlist.includes(route.address)
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
+                    : `${card} ${hoverRow}`
+                }`}
+              >
+                <Star className="w-4 h-4" />
+                {watchlist.includes(route.address) ? 'Starred in Watchlist' : 'Add to Watchlist'}
+              </button>
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* CMD+K COMMAND PALETTE MODAL */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className={`w-full max-w-xl rounded-2xl border overflow-hidden shadow-2xl ${card}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
+              <Search className="w-4 h-4 text-indigo-400" />
+              <input
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to tx hash, block #, .stark name, or action (e.g. Swap, Privacy)…"
+                className="w-full bg-transparent outline-none text-sm"
+              />
+              <button onClick={() => setCmdOpen(false)} className={subtle}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto p-2 space-y-3">
+              <div>
+                <div className={`px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${subtle}`}>
+                  Decoded Transactions
+                </div>
+                {filteredCmdTxs.map((tx) => (
+                  <button
+                    key={tx.hash}
+                    onClick={() => {
+                      setRoute({ page: 'tx', hash: tx.hash });
+                      setCmdOpen(false);
+                      setCmdQuery('');
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-sm ${hoverRow}`}
+                  >
+                    <span className="truncate">{tx.summary}</span>
+                    <span className={`text-xs font-mono ml-3 shrink-0 ${subtle}`}>
+                      {shorten(tx.hash, 6, 4)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <div className={`px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${subtle}`}>
+                  Recent Blocks
+                </div>
+                {filteredCmdBlocks.map((b) => (
+                  <button
+                    key={b.number}
+                    onClick={() => {
+                      setRoute({ page: 'block', number: b.number });
+                      setCmdOpen(false);
+                      setCmdQuery('');
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-sm ${hoverRow}`}
+                  >
+                    <span className="font-mono text-indigo-400">Block #{b.number.toLocaleString()}</span>
+                    <span className={`text-xs ${subtle}`}>{b.txCount} txs</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SLIDE-OUT FELT252 CONVERTER DRAWER */}
+      {feltDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setFeltDrawerOpen(false)}
+        >
+          <div
+            className={`w-full max-w-md h-full p-6 border-l flex flex-col gap-5 shadow-2xl ${card}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-semibold">
+                <Wrench className="w-4 h-4 text-indigo-400" />
+                Felt252 Converter
+              </div>
+              <button onClick={() => setFeltDrawerOpen(false)} className={subtle}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className={`text-xs font-medium block mb-1.5 ${subtle}`}>
+                Input (Short String, 0x Hex, or Decimal)
+              </label>
+              <input
+                value={feltInput}
+                onChange={(e) => setFeltInput(e.target.value)}
+                placeholder="e.g. STARKNET, 0x535441524b, or 125000"
+                className={`w-full px-3 py-2.5 rounded-lg border font-mono text-sm outline-none focus:border-indigo-500 ${
+                  darkMode ? 'bg-[#070A0F] border-slate-700' : 'bg-slate-50 border-slate-300'
+                }`}
+              />
+            </div>
+
+            <div className="space-y-3">
+              {[
+                { label: 'Short String (ASCII)', value: feltResults.shortStr, id: 'felt-str' },
+                { label: 'Hex (felt252)', value: feltResults.hex, id: 'felt-hex' },
+                { label: 'Decimal (BigInt)', value: feltResults.dec, id: 'felt-dec' },
+              ].map((item) => (
+                <div
+                  key={item.id}
+                  className="p-3 rounded-lg bg-[#070A0F] border border-slate-800 space-y-1"
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-400">
+                    <span>{item.label}</span>
+                    <button
+                      onClick={() => handleCopy(item.value, item.id)}
+                      className="text-indigo-400 hover:underline flex items-center gap-1"
+                    >
+                      {copiedId === item.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copiedId === item.id ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <div className="font-mono text-xs text-slate-100 break-all">{item.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

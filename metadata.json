@@ -1,0 +1,5 @@
+{
+  "name": "starkscan",
+  "description": "A read-only security scanner that inspects only the folders and files you name and refuses to read anything else.",
+  "requestFramePermissions": []
+}
