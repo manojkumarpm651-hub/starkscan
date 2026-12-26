@@ -1,14 +1,16 @@
-name: Build Offline Packages (APK & Desktop)
+name: CI & Build Offline Packages
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
-  android-apk:
-    name: Build Android APK
+  verify:
+    name: Typecheck, Lint & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,6 +21,37 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck & Lint
+        run: npm run lint
+
+      - name: Run automated tests & Firestore rules lint
+        run: npm test
+
+      - name: Build production web bundle
+        run: npm run build
+
+  android-apk:
+    name: Build Android APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Setup Java JDK 21
         uses: actions/setup-java@v4
         with:
@@ -28,14 +61,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install dependencies & build web bundle
+      - name: Install dependencies & sync Capacitor Android
         run: |
-          npm ci
-          npm run build
+          bun install --frozen-lockfile
+          npm run cap:sync
 
-      - name: Sync Capacitor & compile Android APK
+      - name: Compile Android APK
         run: |
-          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -53,17 +85,23 @@ jobs:
 
   desktop-binaries:
     name: Build Desktop Executables (.exe / Linux / macOS)
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js & Bun
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies & compile desktop executables
         run: |
-          bun install
+          bun install --frozen-lockfile
           bun run build:desktop
 
       - name: Upload desktop binaries

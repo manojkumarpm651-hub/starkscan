@@ -2,7 +2,7 @@
   "name": "starkscan",
   "version": "1.0.0",
   "description": "A read-only security scanner that inspects only the folders and files you name and refuses to read anything else.",
-  "homepage": "https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app",
+  "homepage": "https://ais-dev-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app",
   "private": true,
   "type": "module",
   "scripts": {
