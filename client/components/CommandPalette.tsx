@@ -73,10 +73,10 @@ export function CommandPalette({
   if (!open) return null;
 
   const card = darkMode
-    ? 'bg-[#111827] border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900 shadow-2xl';
-  const subtle = darkMode ? 'text-slate-400' : 'text-slate-500';
-  const hoverRow = darkMode ? 'hover:bg-slate-800/60' : 'hover:bg-slate-100';
+    ? 'bg-[#0F1624] border-slate-800/90 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-2xl';
+  const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
+  const hoverRow = darkMode ? 'hover:bg-slate-800/55' : 'hover:bg-sky-50/70';
 
   const runAndClose = (fn: () => void) => {
     onClose();

@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", "Segoe UI Variable", sans-serif;
   --font-sans: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Ubuntu", "Cantarell", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
@@ -13,8 +14,27 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .bg-dot-dark {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .bg-dot-light {
+    background-image: radial-gradient(rgba(71, 85, 105, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 
   button,

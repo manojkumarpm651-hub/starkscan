@@ -1,5 +1,6 @@
-import { CheckCircle2, FolderOpen, MonitorDown, Play, Shield, Terminal } from 'lucide-react';
+import { CheckCircle2, FolderOpen, MonitorDown, Play, Terminal } from 'lucide-react';
 import { useState } from 'react';
+import { BrandIcon } from './BrandIcon';
 
 export interface DesktopStatusInfo {
   isDesktopExe: boolean;
@@ -80,11 +81,9 @@ export function WindowsSetupView({
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
-              <Shield className="w-5 h-5" />
-            </div>
+            <BrandIcon className="w-10 h-10 shrink-0 drop-shadow-sm" />
             <div>
-              <h1 className="text-lg font-semibold tracking-tight">Install starkscan for Windows</h1>
+              <h1 className="text-lg font-semibold tracking-tight">Install Stark Scan for Windows</h1>
               <p className={`text-xs ${subtle}`}>
                 Offline standalone security scanner · No admin rights or internet required
               </p>
@@ -102,7 +101,7 @@ export function WindowsSetupView({
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-1 min-w-0">
                   <div className="text-sm font-semibold text-emerald-400">
-                    starkscan installed successfully
+                    Stark Scan installed successfully
                   </div>
                   <p className={`text-xs break-all font-mono ${subtle}`}>
                     {installSuccess.installedExe}
@@ -146,7 +145,7 @@ export function WindowsSetupView({
                   <div>
                     <div className="text-sm font-medium">Create Start Menu shortcut</div>
                     <div className={`text-xs ${subtle}`}>
-                      Pin starkscan in Windows Start Menu &amp; Settings Apps list
+                      Pin Stark Scan in Windows Start Menu &amp; Settings Apps list
                     </div>
                   </div>
                 </label>
@@ -161,7 +160,7 @@ export function WindowsSetupView({
                   <div>
                     <div className="text-sm font-medium">Create Desktop shortcut</div>
                     <div className={`text-xs ${subtle}`}>
-                      Add a starkscan launcher icon to your Desktop
+                      Add a Stark Scan launcher icon to your Desktop
                     </div>
                   </div>
                 </label>
@@ -174,7 +173,7 @@ export function WindowsSetupView({
                     className="accent-indigo-600 w-4 h-4"
                   />
                   <div>
-                    <div className="text-sm font-medium">Launch starkscan after installation</div>
+                    <div className="text-sm font-medium">Launch Stark Scan after installation</div>
                     <div className={`text-xs ${subtle}`}>
                       Open the installed desktop window immediately once copied
                     </div>
@@ -213,7 +212,7 @@ export function WindowsSetupView({
                   className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-45 text-white text-xs font-semibold"
                 >
                   <MonitorDown className="w-4 h-4" />
-                  <span>{installing ? 'Installing...' : 'Install starkscan'}</span>
+                  <span>{installing ? 'Installing...' : 'Install Stark Scan'}</span>
                 </button>
               </div>
             </>

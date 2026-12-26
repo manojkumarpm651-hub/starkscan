@@ -4,6 +4,7 @@ import {
   FileText,
   HelpCircle,
   MonitorDown,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Pause,
@@ -11,12 +12,13 @@ import {
   ScanSearch,
   Search,
   Settings,
-  Shield,
   Star,
+  Sun,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildPathTokenMap, formatDisplayPath } from './cloud-privacy';
+import { BrandIcon } from './components/BrandIcon';
 import { CommandPalette } from './components/CommandPalette';
 import { DefinitionsPage } from './components/DefinitionsPage';
 import { DownloadsPage } from './components/DownloadsPage';
@@ -1024,22 +1026,22 @@ export default function App() {
     }
   };
 
-  // Semantic colors (60-30-10 neutral slate palette)
-  const bg = darkMode ? 'bg-[#0B0F17] text-slate-100' : 'bg-[#F8FAFC] text-slate-900';
+  // Semantic colors (obsidian-indigo dark / cool pearl light)
+  const bg = darkMode ? 'bg-[#070B14] text-slate-100' : 'bg-[#F4F7FB] text-slate-900';
   const sidebarCls = darkMode
-    ? 'bg-[#0E131D] border-slate-800/90 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0B1120] border-slate-800/85 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-[1px_0_0_0_rgba(15,23,42,0.03)]';
   const headerCls = darkMode
-    ? 'bg-[#0B0F17]/90 border-slate-800/90'
-    : 'bg-[#F8FAFC]/90 border-slate-200';
+    ? 'bg-[#070B14]/85 border-slate-800/85'
+    : 'bg-[#F4F7FB]/85 border-slate-200/90';
   const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
   const hoverNav = darkMode
     ? 'hover:bg-slate-800/60 hover:text-slate-100'
     : 'hover:bg-slate-100 hover:text-slate-900';
   const card = darkMode
-    ? 'bg-[#111827] border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
-  const divider = darkMode ? 'border-slate-800' : 'border-slate-200';
+    ? 'bg-[#0F1624] border-slate-800/90 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-xs';
+  const divider = darkMode ? 'border-slate-800/85' : 'border-slate-200/90';
 
   const activeFinding =
     route.page === 'finding' ? allFindings.find((f) => f.id === route.id) : undefined;
@@ -1054,41 +1056,62 @@ export default function App() {
     id: TopPage;
     label: string;
     icon: typeof ScanSearch;
+    iconColor: string;
+    activeDark: string;
+    activeLight: string;
     meta?: string;
   }> = [
     {
       id: 'scanner',
       label: 'Scanner',
       icon: ScanSearch,
+      iconColor: 'text-sky-500',
+      activeDark: 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30',
+      activeLight: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
       meta: targets.length > 0 ? String(targets.length) : undefined,
     },
     {
       id: 'results',
       label: 'Results',
       icon: FileText,
+      iconColor: 'text-rose-500',
+      activeDark: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30',
+      activeLight: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
       meta: effectiveReport ? String(effectiveReport.findings.length) : undefined,
     },
     {
       id: 'definitions',
       label: 'Definitions',
       icon: Database,
+      iconColor: 'text-emerald-500',
+      activeDark: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30',
+      activeLight: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
       meta: freshness.shouldPrompt ? 'Due' : undefined,
     },
     {
       id: 'downloads',
       label: 'Downloads',
       icon: MonitorDown,
+      iconColor: 'text-violet-500',
+      activeDark: 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30',
+      activeLight: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
     },
     {
       id: 'settings',
       label: 'Settings',
       icon: Settings,
+      iconColor: 'text-amber-500',
+      activeDark: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30',
+      activeLight: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
       meta: !firewallEnabled ? 'FW Off' : undefined,
     },
     {
       id: 'help',
       label: 'Help',
       icon: HelpCircle,
+      iconColor: 'text-teal-500',
+      activeDark: 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-500/30',
+      activeLight: 'bg-teal-50 text-teal-700 ring-1 ring-teal-200',
     },
   ];
 
@@ -1135,14 +1158,12 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate({ page: 'scanner' })}
-            title="starkscan"
-            aria-label="starkscan"
-            className="flex items-center gap-2.5 font-semibold tracking-tight text-base whitespace-nowrap shrink-0"
+            title="Stark Scan"
+            aria-label="Stark Scan"
+            className="flex items-center gap-2.5 font-display font-bold tracking-tight text-base whitespace-nowrap shrink-0"
           >
-            <span className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
-              <Shield className="w-4 h-4" />
-            </span>
-            {!sidebarCollapsed && <span>starkscan</span>}
+            <BrandIcon className="w-7 h-7 shrink-0 drop-shadow-xs" />
+            {!sidebarCollapsed && <span>Stark Scan</span>}
           </button>
         </div>
 
@@ -1164,13 +1185,13 @@ export default function App() {
                 } ${
                   active
                     ? darkMode
-                      ? 'bg-indigo-600/15 text-indigo-400'
-                      : 'bg-indigo-50 text-indigo-600'
+                      ? item.activeDark
+                      : item.activeLight
                     : `${subtle} ${hoverNav}`
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? '' : item.iconColor}`} />
                   {!sidebarCollapsed && <span>{item.label}</span>}
                 </span>
                 {!sidebarCollapsed && item.meta && (
@@ -1223,6 +1244,25 @@ export default function App() {
         <div className={`p-2.5 border-t space-y-1 ${divider}`}>
           <button
             type="button"
+            onClick={() => setDarkMode((d) => !d)}
+            aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={sidebarCollapsed ? (darkMode ? 'Light theme' : 'Dark theme') : undefined}
+            className={`w-full flex items-center rounded-lg text-xs font-medium whitespace-nowrap ${
+              sidebarCollapsed ? 'justify-center px-0 py-2.5' : 'justify-between px-3 py-2'
+            } ${subtle} ${hoverNav}`}
+          >
+            <span className="flex items-center gap-2">
+              {darkMode ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+              )}
+              {!sidebarCollapsed && <span>{darkMode ? 'Light mode' : 'Dark mode'}</span>}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCmdOpen(true)}
             aria-label="Quick Jump"
             title={sidebarCollapsed ? 'Quick Jump (⌘K)' : undefined}
@@ -1231,7 +1271,7 @@ export default function App() {
             } ${subtle} ${hoverNav}`}
           >
             <span className="flex items-center gap-2">
-              <Search className="w-3.5 h-3.5 shrink-0" />
+              <Search className="w-3.5 h-3.5 text-sky-500 shrink-0" />
               {!sidebarCollapsed && <span>Quick Jump</span>}
             </span>
             {!sidebarCollapsed && <kbd className="font-mono text-[11px]">⌘K</kbd>}
@@ -1260,7 +1300,13 @@ export default function App() {
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div
+        className={`flex-1 min-w-0 flex flex-col ${
+          darkMode
+            ? 'bg-[radial-gradient(ellipse_75%_40%_at_50%_-8%,rgba(56,189,248,0.10),rgba(99,102,241,0.06)_45%,transparent_75%)]'
+            : 'bg-[radial-gradient(ellipse_75%_40%_at_50%_-8%,rgba(56,189,248,0.10),rgba(99,102,241,0.05)_45%,transparent_75%)]'
+        }`}
+      >
         {/* Clean Minimal Top Bar */}
         <header className={`sticky top-0 z-30 h-14 border-b backdrop-blur-md print:hidden ${headerCls}`}>
           <div className="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
@@ -1268,12 +1314,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate({ page: 'scanner' })}
-                className="md:hidden flex items-center gap-2 font-semibold text-sm whitespace-nowrap shrink-0"
+                className="md:hidden flex items-center gap-2 font-display font-bold text-sm whitespace-nowrap shrink-0"
               >
-                <span className="w-6 h-6 rounded-md bg-indigo-600 flex items-center justify-center text-white">
-                  <Shield className="w-3.5 h-3.5" />
-                </span>
-                <span>starkscan</span>
+                <BrandIcon className="w-6 h-6 shrink-0" />
+                <span>Stark Scan</span>
               </button>
               <span className="hidden md:inline text-sm font-medium truncate">{pageTitle}</span>
             </div>
@@ -1291,6 +1335,19 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={() => setDarkMode((d) => !d)}
+                aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+                className={`md:hidden p-2 rounded-lg border ${card}`}
+              >
+                {darkMode ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-indigo-500" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setCmdOpen(true)}
                 aria-label="Quick Jump"
                 className={`md:hidden p-2 rounded-lg border ${card}`}
@@ -1302,7 +1359,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCancelScan}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm shadow-rose-500/20"
                 >
                   <Pause className="w-3.5 h-3.5" />
                   <span className="tabular-nums">Cancel ({scanProgress})</span>
@@ -1312,7 +1369,7 @@ export default function App() {
                   type="button"
                   id="btn-run-scan"
                   onClick={handleRunScan}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm shadow-indigo-500/25"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Run Scan</span>
@@ -1335,7 +1392,11 @@ export default function App() {
                 type="button"
                 onClick={() => navigate({ page: item.id })}
                 className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 ${
-                  active ? 'bg-indigo-600 text-white' : subtle
+                  active
+                    ? darkMode
+                      ? item.activeDark
+                      : item.activeLight
+                    : subtle
                 }`}
               >
                 {item.label}

@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "starkscan",
-  "short_name": "starkscan",
+  "name": "Stark Scan",
+  "short_name": "Stark Scan",
   "description": "Offline read-only security scanner that inspects only the folders and files you select.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#0B3C49",
-  "background_color": "#EEF4F6",
+  "theme_color": "#070B14",
+  "background_color": "#070B14",
   "icons": [
     {
       "src": "/pwa-192x192.png",

@@ -82,7 +82,7 @@ export function installOnDesktop(opts: DesktopInstallOptions): DesktopInstallRes
         [
           '[Desktop Entry]',
           'Type=Application',
-          'Name=starkscan',
+          'Name=Stark Scan',
           'Comment=Offline Read-Only Security Scanner',
           `Exec="${installedExe}" --mode=app`,
           `Icon=${iconFile}`,
@@ -127,7 +127,7 @@ export function installOnDesktop(opts: DesktopInstallOptions): DesktopInstallRes
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
         '<plist version="1.0"><dict>',
-        '<key>CFBundleName</key><string>starkscan</string>',
+        '<key>CFBundleName</key><string>Stark Scan</string>',
         '<key>CFBundleIdentifier</key><string>dev.starkscan.app</string>',
         `<key>CFBundleVersion</key><string>${opts.version}</string>`,
         '<key>CFBundleExecutable</key><string>starkscan</string>',

@@ -27,9 +27,9 @@ export function createDownloadsWatcher() {
 
   function notifyWindowsHighRisk(fileName: string, severity: string, ruleId: string) {
     if (process.platform !== 'win32') return;
-    const msg = `starkscan Downloads Guard flagged ${fileName} (${severity}: ${ruleId})`;
+    const msg = `Stark Scan Downloads Guard flagged ${fileName} (${severity}: ${ruleId})`;
     const safeMsg = msg.replace(/'/g, "''");
-    const ps = `[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Warning; $n.Visible=$true; $n.ShowBalloonTip(4000,'starkscan Alert','${safeMsg}',[System.Windows.Forms.ToolTipIcon]::Warning);`;
+    const ps = `[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Warning; $n.Visible=$true; $n.ShowBalloonTip(4000,'Stark Scan Alert','${safeMsg}',[System.Windows.Forms.ToolTipIcon]::Warning);`;
     try {
       const child = spawn('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', ps], {
         stdio: 'ignore',

@@ -33,11 +33,11 @@ export function FileDetailView({
   const [copied, setCopied] = useState(false);
 
   const card = darkMode
-    ? 'bg-[#101520] border-slate-800/80'
-    : 'bg-white border-slate-200 shadow-sm';
-  const subtle = darkMode ? 'text-slate-400' : 'text-slate-500';
-  const hoverRow = darkMode ? 'hover:bg-slate-800/50' : 'hover:bg-slate-100/80';
-  const divider = darkMode ? 'border-slate-800/60 divide-slate-800/50' : 'border-slate-200 divide-slate-200';
+    ? 'bg-[#0F1624] border-slate-800/90'
+    : 'bg-white border-slate-200/90 shadow-xs';
+  const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
+  const hoverRow = darkMode ? 'hover:bg-slate-800/45' : 'hover:bg-sky-50/50';
+  const divider = darkMode ? 'border-slate-800/85 divide-slate-800/85' : 'border-slate-200/90 divide-slate-200/90';
 
   const handleCopyPath = () => {
     navigator.clipboard?.writeText(filePath).catch(() => {});

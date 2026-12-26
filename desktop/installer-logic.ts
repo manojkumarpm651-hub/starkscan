@@ -141,7 +141,7 @@ export function buildPowerShellInstallScript(opts: InstallScriptOptions): string
       `$lnk.TargetPath = ${psQuote(paths.installedExe)}`,
       `$lnk.WorkingDirectory = ${psQuote(paths.installDir)}`,
       `$lnk.IconLocation = ${psQuote(`${paths.iconFile},0`)}`,
-      `$lnk.Description = ${psQuote('starkscan — Offline Read-Only Security Scanner')}`,
+      `$lnk.Description = ${psQuote('Stark Scan — Offline Read-Only Security Scanner')}`,
       '$lnk.Save()',
     );
   };
@@ -159,9 +159,9 @@ export function buildPowerShellInstallScript(opts: InstallScriptOptions): string
   lines.push(
     `$regKey = ${psQuote(paths.regUninstallKey)}`,
     'New-Item -Path $regKey -Force | Out-Null',
-    `New-ItemProperty -Path $regKey -Name 'DisplayName' -Value 'starkscan' -PropertyType String -Force | Out-Null`,
+    `New-ItemProperty -Path $regKey -Name 'DisplayName' -Value 'Stark Scan' -PropertyType String -Force | Out-Null`,
     `New-ItemProperty -Path $regKey -Name 'DisplayVersion' -Value ${psQuote(opts.version)} -PropertyType String -Force | Out-Null`,
-    `New-ItemProperty -Path $regKey -Name 'Publisher' -Value 'starkscan' -PropertyType String -Force | Out-Null`,
+    `New-ItemProperty -Path $regKey -Name 'Publisher' -Value 'Stark Scan' -PropertyType String -Force | Out-Null`,
     `New-ItemProperty -Path $regKey -Name 'InstallLocation' -Value ${psQuote(paths.installDir)} -PropertyType String -Force | Out-Null`,
     `New-ItemProperty -Path $regKey -Name 'DisplayIcon' -Value ${psQuote(paths.iconFile)} -PropertyType String -Force | Out-Null`,
     `New-ItemProperty -Path $regKey -Name 'UninstallString' -Value ${psQuote(`"${paths.installedExe}" --uninstall`)} -PropertyType String -Force | Out-Null`,

@@ -53,19 +53,24 @@ export function HelpPage({
   }, [ruleSearch]);
 
   const panel = darkMode
-    ? 'bg-[#111827]/90 border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0F1624] border-slate-800/90 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-xs';
   const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
-  const divider = darkMode ? 'border-slate-800 divide-slate-800' : 'border-slate-200 divide-slate-200';
+  const divider = darkMode ? 'border-slate-800/85 divide-slate-800/85' : 'border-slate-200/90 divide-slate-200/90';
   const inputCls = darkMode
-    ? 'bg-[#0B0F17] border-slate-800 text-slate-100 placeholder:text-slate-500'
+    ? 'bg-[#080D18] border-slate-800 text-slate-100 placeholder:text-slate-500'
     : 'bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400';
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Help &amp; Documentation</h1>
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-teal-500/15 border border-teal-500/25 text-teal-500 flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4" />
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Help &amp; Documentation</h1>
+          </div>
           <p className={`text-sm ${subtle}`}>
             Quick start instructions, full detection rule catalog, offline definition updates, and keyboard shortcuts.
           </p>
@@ -75,7 +80,7 @@ export function HelpPage({
           <button
             type="button"
             onClick={onOpenScanner}
-            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+            className="px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/20"
           >
             Back to Scanner
           </button>
@@ -84,7 +89,7 @@ export function HelpPage({
             onClick={onOpenSettings}
             className={`px-3.5 py-2 rounded-lg border text-xs font-medium ${
               darkMode
-                ? 'border-slate-700 bg-[#0B0F17] hover:bg-slate-800 text-slate-200'
+                ? 'border-slate-700 bg-[#0A0F1C] hover:bg-slate-800 text-slate-200'
                 : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800'
             }`}
           >
@@ -95,9 +100,11 @@ export function HelpPage({
 
       {/* Quick Start Cards */}
       <section className={`rounded-xl border grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x ${panel} ${divider}`}>
-        <div className="p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <FileSearch className="w-4 h-4 text-indigo-500" />
+        <div className="p-5 space-y-2.5">
+          <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <span className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+              <FileSearch className="w-4 h-4" />
+            </span>
             <span>1. Local Zero-Upload Scanning</span>
           </div>
           <p className={`text-xs leading-relaxed ${subtle}`}>
@@ -105,19 +112,23 @@ export function HelpPage({
           </p>
         </div>
 
-        <div className="p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Database className="w-4 h-4 text-indigo-500" />
+        <div className="p-5 space-y-2.5">
+          <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <span className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4" />
+            </span>
             <span>2. Monthly Offline Definitions</span>
           </div>
           <p className={`text-xs leading-relaxed ${subtle}`}>
-            Once every 30 days, starkscan reminds you to sync free SHA-256 definitions online. Air-gapped computers can export a <code className="font-mono">.txt</code> bundle and load it offline in Definitions.
+            Once every 30 days, Stark Scan reminds you to sync free SHA-256 definitions online. Air-gapped computers can export a <code className="font-mono">.txt</code> bundle and load it offline in Definitions.
           </p>
         </div>
 
-        <div className="p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+        <div className="p-5 space-y-2.5">
+          <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <span className="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </span>
             <span>3. Built-In App Firewall &amp; Sync</span>
           </div>
           <p className={`text-xs leading-relaxed ${subtle}`}>

@@ -35,10 +35,19 @@ export function FindingDetailView({
   };
 
   const card = darkMode
-    ? 'bg-[#101520] border-slate-800/80'
-    : 'bg-white border-slate-200 shadow-sm';
-  const subtle = darkMode ? 'text-slate-400' : 'text-slate-500';
-  const divider = darkMode ? 'border-slate-800/60' : 'border-slate-200';
+    ? 'bg-[#0F1624] border-slate-800/90'
+    : 'bg-white border-slate-200/90 shadow-xs';
+  const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
+  const divider = darkMode ? 'border-slate-800/85' : 'border-slate-200/90';
+
+  const heroTone =
+    finding.severity === 'CRITICAL'
+      ? 'border-rose-500/35 bg-gradient-to-r from-rose-500/12 via-rose-500/5 to-transparent'
+      : finding.severity === 'HIGH'
+        ? 'border-orange-500/35 bg-gradient-to-r from-orange-500/12 via-orange-500/5 to-transparent'
+        : finding.severity === 'MEDIUM'
+          ? 'border-amber-500/35 bg-gradient-to-r from-amber-500/12 via-amber-500/5 to-transparent'
+          : 'border-sky-500/35 bg-gradient-to-r from-sky-500/12 via-sky-500/5 to-transparent';
 
   return (
     <section className="space-y-5">
@@ -132,7 +141,7 @@ export function FindingDetailView({
         </div>
       ) : (
         <>
-          <div className="p-5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${heroTone}`}>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
                 <span
@@ -232,14 +241,14 @@ export function FindingDetailView({
               {proMode && <div className="text-xs font-mono text-indigo-400">{finding.rule_id}</div>}
             </div>
             <div className="p-4 grid md:grid-cols-12 gap-3 items-center text-xs">
-              <div className="md:col-span-5 font-mono break-all p-3 rounded-lg bg-[#070A0F] border border-slate-800 text-slate-200">
+              <div className="md:col-span-5 font-mono break-all p-3.5 rounded-lg bg-[#070B14] border border-slate-800 text-amber-200">
                 {finding.evidence || finding.path}
               </div>
-              <div className="hidden md:flex md:col-span-1 justify-center text-indigo-400">
+              <div className="hidden md:flex md:col-span-1 justify-center text-emerald-500">
                 <ArrowRight className="w-4 h-4" />
               </div>
-              <div className="md:col-span-6 p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20 space-y-1">
-                <div className="font-semibold text-indigo-400">Recommended Action</div>
+              <div className="md:col-span-6 p-3.5 rounded-lg bg-emerald-500/8 border border-emerald-500/25 space-y-1">
+                <div className="font-semibold text-emerald-500">Recommended Action</div>
                 <p className={`text-sm leading-relaxed ${darkMode ? 'text-slate-200' : 'text-slate-700'}`}>
                   {finding.detail}
                 </p>

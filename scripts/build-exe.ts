@@ -165,11 +165,11 @@ function main(): void {
       if (process.platform === 'win32') {
         bunArgs.push(
           `--windows-icon=${icoPath}`,
-          '--windows-title=starkscan',
-          '--windows-publisher=starkscan',
+          '--windows-title=Stark Scan',
+          '--windows-publisher=Stark Scan',
           '--windows-version=1.0.0.0',
           '--windows-description=Offline Read-Only Security Scanner',
-          '--windows-copyright=starkscan',
+          '--windows-copyright=Stark Scan',
         );
       }
     }

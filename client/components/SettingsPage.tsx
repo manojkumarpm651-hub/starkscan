@@ -191,15 +191,15 @@ export function SettingsPage({
   }, [activeSection]);
 
   const panel = darkMode
-    ? 'bg-[#111827]/90 border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0F1624] border-slate-800/90 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-xs';
   const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
-  const divider = darkMode ? 'border-slate-800 divide-slate-800' : 'border-slate-200 divide-slate-200';
+  const divider = darkMode ? 'border-slate-800/85 divide-slate-800/85' : 'border-slate-200/90 divide-slate-200/90';
   const inputCls = darkMode
-    ? 'bg-[#0B0F17] border-slate-800 text-slate-100 placeholder:text-slate-500'
+    ? 'bg-[#080D18] border-slate-800 text-slate-100 placeholder:text-slate-500'
     : 'bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400';
   const secondaryBtn = darkMode
-    ? 'border-slate-700 bg-[#0B0F17] hover:bg-slate-800 text-slate-200'
+    ? 'border-slate-700 bg-[#0A0F1C] hover:bg-slate-800 text-slate-200'
     : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800';
 
   const handleFirewallSwitchClick = async () => {
@@ -251,17 +251,52 @@ export function SettingsPage({
     </button>
   );
 
-  const tabs: Array<{ id: SettingsSection; label: string; icon: typeof Sliders }> = [
-    { id: 'scanner', label: 'Scanner & UI', icon: Sliders },
-    { id: 'firewall', label: 'App Firewall', icon: Shield },
-    { id: 'account', label: 'Account & Sync', icon: Cloud },
-    { id: 'compliance', label: 'Disclaimer & Compliance', icon: Scale },
+  const tabs: Array<{
+    id: SettingsSection;
+    label: string;
+    icon: typeof Sliders;
+    activeCls: string;
+    iconCls: string;
+  }> = [
+    {
+      id: 'scanner',
+      label: 'Scanner & UI',
+      icon: Sliders,
+      activeCls: 'bg-indigo-600 text-white shadow-xs',
+      iconCls: 'text-indigo-500',
+    },
+    {
+      id: 'firewall',
+      label: 'App Firewall',
+      icon: Shield,
+      activeCls: 'bg-emerald-600 text-white shadow-xs',
+      iconCls: 'text-emerald-500',
+    },
+    {
+      id: 'account',
+      label: 'Account & Sync',
+      icon: Cloud,
+      activeCls: 'bg-sky-600 text-white shadow-xs',
+      iconCls: 'text-sky-500',
+    },
+    {
+      id: 'compliance',
+      label: 'Disclaimer & Compliance',
+      icon: Scale,
+      activeCls: 'bg-amber-500 text-slate-950 font-semibold shadow-xs',
+      iconCls: 'text-amber-500',
+    },
   ];
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Settings</h1>
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-500 flex items-center justify-center shrink-0">
+            <Sliders className="w-4 h-4" />
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Settings</h1>
+        </div>
         <p className={`text-sm ${subtle}`}>
           Configure scanner engines, application firewall rules, Google account sync, and statutory compliance disclosures.
         </p>
@@ -272,7 +307,7 @@ export function SettingsPage({
         role="tablist"
         aria-label="Settings sections"
         className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border ${
-          darkMode ? 'bg-[#0E131D] border-slate-800' : 'bg-slate-100 border-slate-200'
+          darkMode ? 'bg-[#080D18] border-slate-800' : 'bg-slate-100 border-slate-200'
         }`}
       >
         {tabs.map((tab) => {
@@ -287,13 +322,13 @@ export function SettingsPage({
               onClick={() => setActiveSection(tab.id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-indigo-600 text-white'
+                  ? tab.activeCls
                   : darkMode
                     ? 'text-slate-400 hover:text-slate-100'
                     : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-3.5 h-3.5 ${active ? '' : tab.iconCls}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -406,6 +441,16 @@ export function SettingsPage({
             <div className="p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {CHECK_ENGINES.map((eng) => {
                 const active = enabledChecks.includes(eng.id);
+                const engineStyle =
+                  eng.id === 'secrets'
+                    ? { activeBorder: 'border-amber-500/50 bg-amber-500/10', badgeBg: 'bg-amber-500 border-amber-400 text-slate-950' }
+                    : eng.id === 'malware'
+                      ? { activeBorder: 'border-rose-500/50 bg-rose-500/10', badgeBg: 'bg-rose-600 border-rose-500 text-white' }
+                      : eng.id === 'traits'
+                        ? { activeBorder: 'border-violet-500/50 bg-violet-500/10', badgeBg: 'bg-violet-600 border-violet-500 text-white' }
+                        : eng.id === 'exposure'
+                          ? { activeBorder: 'border-sky-500/50 bg-sky-500/10', badgeBg: 'bg-sky-600 border-sky-500 text-white' }
+                          : { activeBorder: 'border-emerald-500/50 bg-emerald-500/10', badgeBg: 'bg-emerald-600 border-emerald-500 text-white' };
                 return (
                   <button
                     key={eng.id}
@@ -414,11 +459,9 @@ export function SettingsPage({
                     aria-pressed={active}
                     className={`text-left p-3.5 rounded-lg border transition-colors ${
                       active
-                        ? darkMode
-                          ? 'border-indigo-500/50 bg-indigo-500/10 text-slate-100'
-                          : 'border-indigo-500/50 bg-indigo-50 text-slate-900'
+                        ? `${engineStyle.activeBorder} ${darkMode ? 'text-slate-100' : 'text-slate-900'}`
                         : darkMode
-                          ? 'border-slate-800 bg-[#0B0F17]/60 text-slate-400'
+                          ? 'border-slate-800 bg-[#080D18]/70 text-slate-400'
                           : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
@@ -427,7 +470,7 @@ export function SettingsPage({
                       <span
                         className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
                           active
-                            ? 'bg-indigo-600 border-indigo-500 text-white'
+                            ? engineStyle.badgeBg
                             : darkMode
                               ? 'border-slate-700'
                               : 'border-slate-300'
@@ -577,18 +620,28 @@ export function SettingsPage({
           <section
             className={`rounded-xl border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
               firewallEnabled
-                ? panel
+                ? darkMode
+                  ? 'bg-gradient-to-r from-emerald-500/12 via-teal-500/6 to-[#0F1624] border-emerald-500/35 text-slate-100'
+                  : 'bg-gradient-to-r from-emerald-50 via-teal-50/50 to-white border-emerald-300 text-slate-900 shadow-xs'
                 : darkMode
                   ? 'bg-rose-500/10 border-rose-500/40 text-slate-100'
                   : 'bg-rose-50 border-rose-300 text-slate-900'
             }`}
           >
             <div className="flex items-start gap-3.5">
-              {firewallEnabled ? (
-                <ShieldCheck className="w-6 h-6 text-emerald-500 shrink-0 mt-0.5" />
-              ) : (
-                <ShieldAlert className="w-6 h-6 text-rose-500 shrink-0 mt-0.5" />
-              )}
+              <span
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  firewallEnabled
+                    ? 'bg-emerald-500/15 text-emerald-500'
+                    : 'bg-rose-500/15 text-rose-500'
+                }`}
+              >
+                {firewallEnabled ? (
+                  <ShieldCheck className="w-5 h-5" />
+                ) : (
+                  <ShieldAlert className="w-5 h-5" />
+                )}
+              </span>
               <div className="space-y-1">
                 <h2 className="text-base font-semibold">
                   {firewallEnabled
@@ -867,7 +920,7 @@ export function SettingsPage({
             <div className="p-5 space-y-2">
               <h3 className="text-sm font-semibold">1. Read-Only Diagnostic Disclaimer &amp; Limitation of Liability</h3>
               <p className={`text-xs leading-relaxed ${subtle}`}>
-                starkscan performs read-only heuristic, entropy, structural trait, and SHA-256 hash inspections locally on selected files. A clean report indicates no configured rule matched and does not certify absolute safety against zero-day threats or kernel-level rootkits. This tool complements — and does not replace — an active OS endpoint protection suite or formal security audit. Provided "as is" under the MIT License without warranty of merchantability or fitness for a particular purpose.
+                Stark Scan performs read-only heuristic, entropy, structural trait, and SHA-256 hash inspections locally on selected files. A clean report indicates no configured rule matched and does not certify absolute safety against zero-day threats or kernel-level rootkits. This tool complements — and does not replace — an active OS endpoint protection suite or formal security audit. Provided "as is" under the MIT License without warranty of merchantability or fitness for a particular purpose.
               </p>
             </div>
 

@@ -1,6 +1,6 @@
 {
 	"appId": "dev.starkscan.app",
-	"appName": "starkscan",
+	"appName": "Stark Scan",
 	"webDir": "dist",
 	"server": {
 		"androidScheme": "https"

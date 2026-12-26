@@ -1,13 +1,17 @@
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   CheckCircle2,
   Copy,
   Download,
+  FileSearch,
   History,
+  PackageCheck,
   Play,
   Printer,
   Shield,
+  ShieldAlert,
 } from 'lucide-react';
 import { useState } from 'react';
 import { formatDisplayPath } from '../cloud-privacy';
@@ -80,16 +84,16 @@ export function ResultsPage({
   const [showHistory, setShowHistory] = useState(false);
 
   const panel = darkMode
-    ? 'bg-[#111827]/90 border-slate-800 text-slate-100'
-    : 'bg-white border-slate-200 text-slate-900';
+    ? 'bg-[#0F1624] border-slate-800/90 text-slate-100'
+    : 'bg-white border-slate-200/90 text-slate-900 shadow-xs';
   const subtle = darkMode ? 'text-slate-400' : 'text-slate-600';
-  const divider = darkMode ? 'border-slate-800 divide-slate-800' : 'border-slate-200 divide-slate-200';
-  const hoverRow = darkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50';
+  const divider = darkMode ? 'border-slate-800/85 divide-slate-800/85' : 'border-slate-200/90 divide-slate-200/90';
+  const hoverRow = darkMode ? 'hover:bg-slate-800/45' : 'hover:bg-sky-50/50';
   const inputCls = darkMode
-    ? 'bg-[#0B0F17] border-slate-800 text-slate-100 placeholder:text-slate-500'
+    ? 'bg-[#080D18] border-slate-800 text-slate-100 placeholder:text-slate-500'
     : 'bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400';
   const secondaryBtn = darkMode
-    ? 'border-slate-700 bg-[#0B0F17] hover:bg-slate-800 text-slate-200'
+    ? 'border-slate-700 bg-[#0A0F1C] hover:bg-slate-800 text-slate-200'
     : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800';
 
   const handleCopy = (text: string) => {
@@ -189,7 +193,7 @@ export function ResultsPage({
       <section className="hidden print:block border border-slate-300 rounded-lg p-6 text-black bg-white space-y-4">
         <div className="flex items-start justify-between border-b border-slate-300 pb-3">
           <div>
-            <h1 className="text-xl font-bold">starkscan — Local Security &amp; SBOM Compliance Summary</h1>
+            <h1 className="text-xl font-bold">Stark Scan — Local Security &amp; SBOM Compliance Summary</h1>
             <p className="text-xs text-slate-600">
               Generated {new Date(report.started_at).toLocaleString()} · Read-only zero-upload inspection
             </p>
@@ -275,7 +279,7 @@ export function ResultsPage({
           <button
             type="button"
             onClick={onRescan}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm shadow-indigo-500/25"
           >
             <Play className="w-3.5 h-3.5" />
             <span>Re-scan</span>
@@ -328,58 +332,127 @@ export function ResultsPage({
         </section>
       )}
 
-      {/* 4-Metric Summary Strip */}
-      <section
-        aria-label="Scan summary metrics"
-        className={`rounded-xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${panel} ${divider}`}
-      >
-        <div className="p-4">
-          <div className={`text-xs ${subtle}`}>Files Scanned</div>
-          <div className="text-2xl font-mono font-semibold mt-1 tabular-nums">
-            {report.stats.files_scanned.toLocaleString()}
+      {/* Summary Strip + Severity Spectrum */}
+      <section className={`rounded-xl border divide-y overflow-hidden ${panel} ${divider}`}>
+        <div
+          aria-label="Scan summary metrics"
+          className={`grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${divider}`}
+        >
+          <div className="p-4 flex items-start justify-between gap-2">
+            <div>
+              <div className={`text-xs ${subtle}`}>Files Scanned</div>
+              <div className="text-2xl font-mono font-semibold mt-1 tabular-nums text-sky-500">
+                {report.stats.files_scanned.toLocaleString()}
+              </div>
+              <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
+                {formatBytes(report.stats.bytes_read)} · {report.stats.dirs} dir(s)
+              </div>
+            </div>
+            <span className="w-8 h-8 rounded-lg bg-sky-500/12 text-sky-500 flex items-center justify-center shrink-0">
+              <FileSearch className="w-4 h-4" />
+            </span>
           </div>
-          <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
-            {formatBytes(report.stats.bytes_read)} · {report.stats.dirs} dir(s)
+
+          <div className="p-4 flex items-start justify-between gap-2">
+            <div>
+              <div className={`text-xs ${subtle}`}>Critical &amp; High</div>
+              <div
+                className={`text-2xl font-mono font-semibold mt-1 tabular-nums ${
+                  critCount + highCount > 0 ? 'text-rose-500' : 'text-emerald-500'
+                }`}
+              >
+                {critCount + highCount}
+              </div>
+              <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
+                {critCount} critical · {highCount} high
+              </div>
+            </div>
+            <span
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                critCount + highCount > 0
+                  ? 'bg-rose-500/12 text-rose-500'
+                  : 'bg-emerald-500/12 text-emerald-500'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4" />
+            </span>
+          </div>
+
+          <div className="p-4 flex items-start justify-between gap-2">
+            <div>
+              <div className={`text-xs ${subtle}`}>Medium &amp; Low</div>
+              <div
+                className={`text-2xl font-mono font-semibold mt-1 tabular-nums ${
+                  medCount + lowCount > 0 ? 'text-amber-500' : ''
+                }`}
+              >
+                {medCount + lowCount}
+              </div>
+              <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
+                {medCount} medium · {lowCount} low
+              </div>
+            </div>
+            <span className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-500 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </span>
+          </div>
+
+          <div className="p-4 flex items-start justify-between gap-2">
+            <div>
+              <div className={`text-xs ${subtle}`}>{proMode ? 'SBOM & Skipped' : 'Skipped Items'}</div>
+              <div className="text-2xl font-mono font-semibold mt-1 tabular-nums text-emerald-500">
+                {proMode ? sbomCount : report.stats.files_skipped_too_large}
+              </div>
+              <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
+                {report.stats.files_skipped_too_large} oversized · {report.stats.errors} errors
+              </div>
+            </div>
+            <span className="w-8 h-8 rounded-lg bg-emerald-500/12 text-emerald-500 flex items-center justify-center shrink-0">
+              <PackageCheck className="w-4 h-4" />
+            </span>
           </div>
         </div>
 
-        <div className="p-4">
-          <div className={`text-xs ${subtle}`}>Critical &amp; High</div>
-          <div
-            className={`text-2xl font-mono font-semibold mt-1 tabular-nums ${
-              critCount + highCount > 0 ? 'text-rose-500' : ''
-            }`}
-          >
-            {critCount + highCount}
+        {report.findings.length > 0 && (
+          <div className="px-4 py-2.5 flex items-center gap-3 print:hidden">
+            <span className={`text-[11px] font-medium whitespace-nowrap ${subtle}`}>
+              Severity Mix
+            </span>
+            <div className="flex-1 h-2 rounded-full overflow-hidden flex bg-slate-800/35">
+              {critCount > 0 && (
+                <div
+                  style={{ width: `${(critCount / report.findings.length) * 100}%` }}
+                  className="bg-rose-500 h-full"
+                  title={`${critCount} Critical`}
+                />
+              )}
+              {highCount > 0 && (
+                <div
+                  style={{ width: `${(highCount / report.findings.length) * 100}%` }}
+                  className="bg-orange-500 h-full"
+                  title={`${highCount} High`}
+                />
+              )}
+              {medCount > 0 && (
+                <div
+                  style={{ width: `${(medCount / report.findings.length) * 100}%` }}
+                  className="bg-amber-500 h-full"
+                  title={`${medCount} Medium`}
+                />
+              )}
+              {lowCount > 0 && (
+                <div
+                  style={{ width: `${(lowCount / report.findings.length) * 100}%` }}
+                  className="bg-sky-500 h-full"
+                  title={`${lowCount} Low`}
+                />
+              )}
+            </div>
+            <span className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${subtle}`}>
+              {report.findings.length} total
+            </span>
           </div>
-          <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
-            {critCount} critical · {highCount} high
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className={`text-xs ${subtle}`}>Medium &amp; Low</div>
-          <div
-            className={`text-2xl font-mono font-semibold mt-1 tabular-nums ${
-              medCount + lowCount > 0 ? 'text-amber-500' : ''
-            }`}
-          >
-            {medCount + lowCount}
-          </div>
-          <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
-            {medCount} medium · {lowCount} low
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className={`text-xs ${subtle}`}>{proMode ? 'SBOM & Skipped' : 'Skipped Items'}</div>
-          <div className="text-2xl font-mono font-semibold mt-1 tabular-nums">
-            {proMode ? sbomCount : report.stats.files_skipped_too_large}
-          </div>
-          <div className={`text-xs mt-0.5 tabular-nums ${subtle}`}>
-            {report.stats.files_skipped_too_large} oversized · {report.stats.errors} errors
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Main Report Panel */}
@@ -389,7 +462,7 @@ export function ResultsPage({
           <div className="flex flex-wrap items-center gap-3">
             <div
               className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border self-start ${
-                darkMode ? 'bg-[#0B0F17] border-slate-800' : 'bg-slate-100 border-slate-200'
+                darkMode ? 'bg-[#080D18] border-slate-800' : 'bg-slate-100 border-slate-200'
               }`}
               role="tablist"
               aria-label="Report views"
@@ -417,7 +490,7 @@ export function ResultsPage({
                   onClick={() => onChangeTab(tab.id as ResultViewTab)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                     activeTab === tab.id
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-xs'
                       : darkMode
                         ? 'text-slate-400 hover:text-slate-200'
                         : 'text-slate-600 hover:text-slate-900'
@@ -432,7 +505,7 @@ export function ResultsPage({
               <button
                 type="button"
                 onClick={onEnableProMode}
-                className="text-xs font-medium text-indigo-500 hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-sky-500 hover:underline whitespace-nowrap"
               >
                 Show SARIF / SBOM / JSON
               </button>
@@ -447,24 +520,30 @@ export function ResultsPage({
                 onChange={(e) => onChangeSearchQuery(e.target.value)}
                 placeholder={activeTab === 'findings' ? 'Filter findings…' : 'Filter file path…'}
                 aria-label="Filter results"
-                className={`text-xs px-3 py-1.5 rounded-lg border outline-none focus:border-indigo-500 w-48 ${inputCls}`}
+                className={`text-xs px-3 py-1.5 rounded-lg border outline-none focus:border-sky-500 w-48 ${inputCls}`}
               />
               {activeTab === 'findings' && (
                 <div
                   className={`flex items-center gap-0.5 p-0.5 rounded-lg border ${
-                    darkMode ? 'bg-[#0B0F17] border-slate-800' : 'bg-slate-100 border-slate-200'
+                    darkMode ? 'bg-[#080D18] border-slate-800' : 'bg-slate-100 border-slate-200'
                   }`}
                   role="group"
                   aria-label="Severity filter"
                 >
-                  {['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((sev) => (
+                  {[
+                    { sev: 'ALL', activeCls: 'bg-indigo-600 text-white' },
+                    { sev: 'CRITICAL', activeCls: 'bg-rose-600 text-white' },
+                    { sev: 'HIGH', activeCls: 'bg-orange-600 text-white' },
+                    { sev: 'MEDIUM', activeCls: 'bg-amber-500 text-slate-950 font-semibold' },
+                    { sev: 'LOW', activeCls: 'bg-sky-600 text-white' },
+                  ].map(({ sev, activeCls }) => (
                     <button
                       key={sev}
                       type="button"
                       onClick={() => onChangeSeverityFilter(sev)}
                       className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 ${
                         severityFilter === sev
-                          ? 'bg-indigo-600 text-white'
+                          ? activeCls
                           : darkMode
                             ? 'text-slate-400 hover:text-slate-200'
                             : 'text-slate-600 hover:text-slate-900'

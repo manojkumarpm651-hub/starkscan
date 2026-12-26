@@ -1,19 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0B3C49" />
-  <rect x="32" y="32" width="448" height="448" rx="72" fill="none" stroke="#185668" stroke-width="12" />
+  <defs>
+    <linearGradient id="ss-crest" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA" />
+      <stop offset="52%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="ss-rim" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#67E8F9" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#070B14" />
   <path
-    d="M256 92L396 146V248C396 336 336 404 256 428C176 404 116 336 116 248V146L256 92Z"
-    fill="#185668"
-    stroke="#14A085"
-    stroke-width="18"
+    d="M128 40 H384 L472 128 V384 L384 472 H128 L40 384 V128 Z"
+    fill="url(#ss-crest)"
+    stroke="url(#ss-rim)"
+    stroke-width="14"
     stroke-linejoin="round"
   />
   <path
-    d="M206 262L240 296L312 214"
-    fill="none"
+    d="M142 72 H370 L440 142 V370 L370 440 H142 L72 370 V142 Z"
+    fill="#070B14"
+    fill-opacity="0.22"
     stroke="#FFFFFF"
-    stroke-width="26"
-    stroke-linecap="round"
+    stroke-opacity="0.16"
+    stroke-width="6"
     stroke-linejoin="round"
+  />
+  <path
+    d="M116 182 L140 158 H242 V198 H156 V236 H218 L242 260 V330 L218 354 H116 V314 H200 V276 H138 L116 254 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M270 182 L294 158 H396 V198 H310 V236 H372 L396 260 V330 L372 354 H270 V314 H354 V276 H292 L270 254 Z"
+    fill="#E0F2FE"
   />
 </svg>

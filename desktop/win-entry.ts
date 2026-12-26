@@ -26,7 +26,7 @@ import {
 function printHelp(): void {
   console.log(
     [
-      `starkscan ${TOOL_VERSION} — Offline Read-Only Security Scanner`,
+      `Stark Scan ${TOOL_VERSION} — Offline Read-Only Security Scanner`,
       '',
       'Usage:',
       '  starkscan                        Launch scanner desktop window',

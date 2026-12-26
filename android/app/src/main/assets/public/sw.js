@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'starkscan-v3.3.0';
+const CACHE_VERSION = 'starkscan-v3.5.0';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.json',
