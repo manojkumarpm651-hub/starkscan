@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   SlidingWindowLimiter,
   buildSecurityHeaders,
+  createAppFirewall,
   hasPrototypePollutionKey,
   isFirewallBlockedInput,
   isSameHostOrigin,
@@ -43,3 +44,94 @@ test('buildSecurityHeaders enforces strict CSP and Permissions-Policy when enabl
   assert.match(headers['Permissions-Policy'], /camera=\(\)/);
   assert.equal(headers['X-Content-Type-Options'], 'nosniff');
 });
+
+function runMiddlewareCheck(
+  fw: ReturnType<typeof createAppFirewall>,
+  opts: {
+    method?: string;
+    path?: string;
+    originalUrl?: string;
+    headers?: Record<string, string>;
+    body?: unknown;
+  },
+) {
+  const headersOut: Record<string, string> = {};
+  let statusCode = 200;
+  let jsonBody: unknown = null;
+  let nextCalled = false;
+
+  const req = {
+    method: opts.method || 'GET',
+    path: opts.path || '/api/health',
+    originalUrl: opts.originalUrl || opts.path || '/api/health',
+    ip: '127.0.0.1',
+    socket: { remoteAddress: '127.0.0.1' },
+    body: opts.body,
+    get(name: string) {
+      return opts.headers?.[name.toLowerCase()];
+    },
+  } as unknown as Parameters<typeof fw.middleware>[0];
+
+  const res = {
+    setHeader(k: string, v: string) {
+      headersOut[k] = v;
+    },
+    status(code: number) {
+      statusCode = code;
+      return this;
+    },
+    json(payload: unknown) {
+      jsonBody = payload;
+      return this;
+    },
+  } as unknown as Parameters<typeof fw.middleware>[1];
+
+  fw.middleware(req, res, () => {
+    fw.bodyGuard(req, res, () => {
+      nextCalled = true;
+    });
+  });
+
+  return { statusCode, jsonBody, nextCalled, headersOut };
+}
+
+test('createAppFirewall blocks traversal, CSRF mutations, prototype pollution, and supports disable toggle', () => {
+  const fw = createAppFirewall({ isProd: true, initialEnabled: true });
+
+  const ok = runMiddlewareCheck(fw, { method: 'GET', path: '/api/health' });
+  assert.equal(ok.nextCalled, true);
+  assert.ok(ok.headersOut['Content-Security-Policy']);
+
+  const traversal = runMiddlewareCheck(fw, {
+    method: 'GET',
+    path: '/api/fs/browse',
+    originalUrl: '/api/fs/browse?path=../../etc/passwd',
+  });
+  assert.equal(traversal.statusCode, 403);
+  assert.equal(traversal.nextCalled, false);
+
+  const csrf = runMiddlewareCheck(fw, {
+    method: 'POST',
+    path: '/api/scan',
+    headers: { host: 'localhost:3000', origin: 'https://attacker.example' },
+  });
+  assert.equal(csrf.statusCode, 403);
+
+  const polluted = runMiddlewareCheck(fw, {
+    method: 'POST',
+    path: '/api/scan',
+    headers: { host: 'localhost:3000', origin: 'http://localhost:3000' },
+    body: JSON.parse('{"__proto__":{"polluted":true}}'),
+  });
+  assert.equal(polluted.statusCode, 400);
+  assert.equal(fw.getStatus().blockedCount, 3);
+
+  fw.setEnabled(false);
+  const disabledPass = runMiddlewareCheck(fw, {
+    method: 'POST',
+    path: '/api/scan',
+    headers: { host: 'localhost:3000', origin: 'https://attacker.example' },
+  });
+  assert.equal(disabledPass.nextCalled, true);
+});
+

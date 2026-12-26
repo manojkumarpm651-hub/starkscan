@@ -12,7 +12,8 @@
     "build:apk": "npm run build && bun run scripts/build-apk.ts",
     "cap:sync": "npm run build && bun node_modules/@capacitor/cli/bin/capacitor sync android",
     "start": "NODE_ENV=production tsx server.ts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts client/*.test.ts desktop/*.test.ts && eslint firestore.rules"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
