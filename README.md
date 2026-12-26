@@ -1,7 +1,6 @@
 # Stark Scan
 
-- **Live Preview App:** https://ais-dev-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app
-- **Published Share URL:** https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app *(active after publishing)*
+- **Live Website:** https://starkscan.ai.studio/
 
 **Stark Scan** is a read-only, offline-capable local security and Software Bill of Materials (SBOM) inspection platform built with React 19, TypeScript, Vite 8, Express 5, Tailwind CSS v4, Firebase Auth/Firestore, Capacitor 9 (Android), and Bun standalone desktop packaging. It inspects **only the folders, files, and compressed archives you explicitly name**—directly in browser memory with zero file uploads—and protects its own runtime with a built-in client and server Application Firewall.
 
@@ -28,8 +27,7 @@ Full milestone details: [`docs/TIMELINE.md`](docs/TIMELINE.md)
 
 | Document | Audience | Contents |
 |---|---|---|
-| [**Live Preview App**](https://ais-dev-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app) | All Users | Active Stark Scan web workspace preview & offline PWA |
-| [**Published App URL**](https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app) | Public Users | Shared production deployment (active after publishing) |
+| [**Live Website**](https://starkscan.ai.studio/) | All Users | Published Stark Scan web app & offline PWA |
 | [**Project Timeline**](docs/TIMELINE.md) | Contributors / Stakeholders | Complete 8-phase engineering timeline and document map |
 | [**User Guide**](docs/USER_GUIDE.md) | End Users / Analysts | Browser, PWA, desktop setup wizard, Android workflows, and troubleshooting |
 | [**Product Requirements (PRD)**](docs/PRD.md) | Product / Design | Personas, goals/non-goals, functional requirements (`FR-1`–`FR-6`), KPIs |
@@ -80,7 +78,7 @@ npm run build:desktop   # Cross-compile desktop binaries into dist-desktop/
 npm run build:apk       # Sync Capacitor web assets & assemble Android APK
 ```
 
-To keep cloud web deployments compact, standalone binaries are excluded from the web bundle (`dist/` stays under **2 MB**). Configure `STARKSCAN_RELEASES_URL` in your server environment (`.env.example`) to serve `/api/download/:target` via redirect to your external release host (e.g., GitHub Releases).
+To keep cloud web deployments compact, standalone binaries are excluded from the web bundle (`dist/` stays under **2 MB**). Optionally set `STARKSCAN_RELEASES_URL` in your server environment to serve `/api/download/:target` via redirect to an external release host (e.g., GitHub Releases).
 
 ---
 

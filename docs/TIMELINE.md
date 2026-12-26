@@ -1,7 +1,6 @@
 # Stark Scan — Project Evolution & Build Timeline
 
-- **Live Preview App:** [https://ais-dev-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app](https://ais-dev-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app)
-- **Published Share URL:** [https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app](https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app) *(active after publishing)*
+- **Live Website:** [https://starkscan.ai.studio/](https://starkscan.ai.studio/)
 
 This timeline documents the complete engineering progression of **Stark Scan** from initial local scope-confinement engine through security hardening, UI redesign, cross-platform packaging, documentation, and production bundle optimization.
 
