@@ -2,6 +2,7 @@
   "name": "starkscan",
   "version": "1.0.0",
   "description": "A read-only security scanner that inspects only the folders and files you name and refuses to read anything else.",
+  "homepage": "https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,22 +17,15 @@
     "test": "tsx --test src/*.test.ts client/*.test.ts desktop/*.test.ts && eslint firestore.rules"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/cli": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
-    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@fontsource/jetbrains-mono": "^6.0.0",
     "@fontsource/outfit": "^6.0.0",
     "@fontsource/plus-jakarta-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/adm-zip": "^0.5.8",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "adm-zip": "^0.6.1",
-    "eslint": "^10.17.0",
     "express": "^5.3.0",
     "fflate": "^0.8.4",
     "firebase": "^13.5.1",
@@ -42,5 +36,11 @@
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }

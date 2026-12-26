@@ -14,6 +14,7 @@ const publicDir = path.join(__dirname, 'public');
 const distDir = path.join(__dirname, 'dist');
 const desktopOutDir = path.join(__dirname, 'dist-desktop');
 const isProd = process.env.NODE_ENV === 'production';
+const releasesBaseUrl = (process.env.STARKSCAN_RELEASES_URL || '').trim().replace(/\/+$/, '');
 
 const DESKTOP_ARTIFACTS: Record<
   string,
@@ -41,17 +42,44 @@ const DESKTOP_ARTIFACTS: Record<
   },
 };
 
+function resolveExternalReleaseUrl(filename: string): string | null {
+  if (!releasesBaseUrl) return null;
+  try {
+    const parsed = new URL(`${releasesBaseUrl}/${encodeURIComponent(filename)}`);
+    if (parsed.protocol === 'https:' || (!isProd && parsed.protocol === 'http:')) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function readArtifactMeta(key: string) {
   const meta = DESKTOP_ARTIFACTS[key];
   if (!meta) return null;
   const fullPath = path.join(desktopOutDir, meta.filename);
   if (!fs.existsSync(fullPath)) {
+    const externalUrl = resolveExternalReleaseUrl(meta.filename);
+    if (externalUrl) {
+      return {
+        id: key,
+        available: true,
+        source: 'external' as const,
+        filename: meta.filename,
+        sizeBytes: 0,
+        sha256: null as string | null,
+        externalUrl,
+      };
+    }
     return {
       id: key,
       available: false,
+      source: 'unavailable' as const,
       filename: meta.filename,
       sizeBytes: 0,
       sha256: null as string | null,
+      externalUrl: null as string | null,
     };
   }
   const stat = fs.statSync(fullPath);
@@ -65,9 +93,11 @@ function readArtifactMeta(key: string) {
   return {
     id: key,
     available: true,
+    source: 'local' as const,
     filename: meta.filename,
     sizeBytes: stat.size,
     sha256,
+    externalUrl: null as string | null,
   };
 }
 
@@ -166,7 +196,12 @@ async function startServer() {
     }
     const targetPath = path.join(desktopOutDir, meta.filename);
     if (!fs.existsSync(targetPath)) {
-      res.status(404).json({ error: `${meta.filename} has not been built yet.` });
+      const externalUrl = resolveExternalReleaseUrl(meta.filename);
+      if (externalUrl) {
+        res.redirect(302, externalUrl);
+        return;
+      }
+      res.status(404).json({ error: `${meta.filename} is not bundled locally and STARKSCAN_RELEASES_URL is not configured.` });
       return;
     }
     res.setHeader('Content-Type', meta.mimeType);

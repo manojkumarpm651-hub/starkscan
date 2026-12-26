@@ -20,7 +20,7 @@
 ## 1. Getting Started & Installation
 
 ### Option A: Browser / Progressive Web App (Zero-Install)
-1. Open the Stark Scan web app in Chrome, Edge, Brave, Firefox, or Safari.
+1. Open the Stark Scan web app ([`https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app`](https://ais-pre-q4nwmf77gyyplnmxy7yv5e-1030709590256.asia-southeast1.run.app)) in Chrome, Edge, Brave, Firefox, or Safari.
 2. All scanning executes inside local browser memory (`Web Crypto` + `fflate`). No selected files or folders are ever uploaded to a backend server.
 3. To install as an offline desktop or mobile PWA:
    - **Desktop Chrome / Edge**: Click the **Install** icon in the address bar (or visit **Downloads → Android / Mobile → Install Offline App Now**).

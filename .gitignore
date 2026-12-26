@@ -1,20 +1,18 @@
-# Build output. Everything here is reproducible from source with build scripts,
-# and release archives do not belong in version control.
+# Dependencies and local environment
+node_modules/
+.env
+.env.local
+.playwright-cli/
+
+# Build output (reproducible from source)
 /dist/
 /dist-desktop/
-/desktop/embedded-assets.generated.ts
 /desktop/starkscan.ico
-/share/
+/android/app/build/
 
-# Local binaries produced during development.
+# Native build artifacts
 *.exe
-!packaging/**/*.exe
-
-# Go workspace and coverage artefacts
-go.work
-go.work.sum
-*.out
-*.test
+*.apk
 
 # Editor and OS noise
 .vscode/

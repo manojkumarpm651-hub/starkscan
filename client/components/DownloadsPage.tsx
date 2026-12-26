@@ -6,9 +6,11 @@ import type { DesktopStatusInfo } from './WindowsSetupView';
 interface ArtifactMeta {
   id: string;
   available: boolean;
+  source?: 'local' | 'external' | 'unavailable';
   filename: string;
   sizeBytes: number;
   sha256: string | null;
+  externalUrl?: string | null;
 }
 
 interface PackageInfo {
@@ -142,19 +144,27 @@ export function DownloadsPage({
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <span className={`text-xs font-mono tabular-nums ${subtle}`}>
-            {loading ? 'Checking…' : meta?.available ? formatBytes(meta.sizeBytes) : 'Unavailable'}
+            {loading
+              ? 'Checking…'
+              : meta?.available
+                ? meta.sizeBytes > 0
+                  ? formatBytes(meta.sizeBytes)
+                  : 'External release'
+                : 'External host unset'}
           </span>
           {meta?.available ? (
             <a
               href={`/api/download/${downloadKey}`}
-              download={meta.filename}
+              {...(meta.source === 'external'
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : { download: meta.filename })}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm shadow-indigo-500/20"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>
             </a>
           ) : (
-            <span className={`text-xs font-mono ${subtle}`}>Build required</span>
+            <span className={`text-xs font-mono ${subtle}`}>Build or host URL</span>
           )}
         </div>
       </div>

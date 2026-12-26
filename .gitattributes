@@ -1,23 +1,27 @@
-# Normalise to LF in the repository by default.
+# Normalize line endings to LF by default
 * text=auto eol=lf
 
-# Windows PowerShell 5.1 reads a BOM-less script as ANSI and misparses any
-# non-ASCII character in it. These files are stored UTF-8 with a BOM and CRLF
-# deliberately; checking them out any other way breaks the desktop app.
-*.ps1 text eol=crlf
-*.cmd text eol=crlf
-
-# Go tooling expects LF regardless of platform.
-*.go  text eol=lf
-go.mod text eol=lf
-
-# Plain-text documentation ships inside release archives, where the build
-# rewrites line endings per target platform. Keep LF as the stored form.
+# TypeScript, web, and markdown sources
+*.ts  text eol=lf
+*.tsx text eol=lf
+*.js  text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
 *.txt text eol=lf
 *.md  text eol=lf
 
-# Never alter these if any are ever added.
+# Windows batch/PowerShell templates (generated dynamically on Windows)
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
 *.png binary
+*.ico binary
+*.woff2 binary
 *.zip binary
 *.gz  binary
 *.exe binary
+*.apk binary

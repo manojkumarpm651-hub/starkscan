@@ -119,8 +119,8 @@ Lists directory entries inside `process.cwd()` (paths outside workspace are bloc
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
-| `/api/desktop/package-info` | `GET` | Returns build availability, byte sizes, and `.sha256` digests for `windows-exe`, `linux-x64`, `macos-arm64`, `macos-x64`, `android-apk`. |
-| `/api/download/:target` | `GET` | Streams binary installer attachment (`404` if target unknown or unbuilt). |
+| `/api/desktop/package-info` | `GET` | Returns build availability (`source`: `'local' \| 'external' \| 'unavailable'`), byte sizes, external URLs, and `.sha256` digests for `windows-exe`, `linux-x64`, `macos-arm64`, `macos-x64`, `android-apk`. |
+| `/api/download/:target` | `GET` | Streams local binary attachment from `dist-desktop/` or redirects (`302`) to `STARKSCAN_RELEASES_URL/<filename>` if configured (`404` when neither exists). |
 | `/api/desktop/status` | `GET` | Reports `isDesktopExe`, `platform`, `mode` (`setup` \| `app`), `installed`, `installDir`, `installedExe`, `execPath`, `version`. |
 | `/api/desktop/install` | `POST` | *(Desktop binary only)* Executes native OS install (`createDesktopShortcut`, `createStartMenuShortcut`, `launchAfterInstall`). |
 | `/api/desktop/uninstall` | `POST` | *(Desktop binary only)* Removes shortcuts/registry keys and exits server cleanly. |
